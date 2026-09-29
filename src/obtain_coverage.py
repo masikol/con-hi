@@ -1,7 +1,7 @@
 
 import logging
 import subprocess as sp
-from typing import Tuple, Iterator
+from typing import List, Tuple, Iterator
 
 from src.platform import platf_depend_exit
 from src.coverage_array import CoverageArray
@@ -9,11 +9,13 @@ from src.coverage_array import CoverageArray
 
 def count_coverage(bam_fpath: str,
                    target_seq_id: str,
-                   coverage_fpath: str) -> str:
+                   coverage_fpath: str,
+                   threads: int) -> str:
     # Function counts coverages for all sequences from input fasta file.
     # :param bam_fpath: path to bam file;
     # :param target_seq_id: target sequence id to count coverage for;
     # :param coverage_fpath: path to coverage file;
+    # :param threads: total number of threads that samtools may use;
     # Returns path to file that contains coverage:
     #   first column -- sequence id, second column -- position, third column -- coverage.
 
@@ -22,6 +24,7 @@ def count_coverage(bam_fpath: str,
         bam_fpath,
         target_seq_id,
         coverage_fpath,
+        threads,
     )
 
     # Run the command
@@ -74,11 +77,21 @@ def get_coverage_for_reference(coverage_fpath: str) -> CoverageArray:
 
 def _conf_samtools_depth_cmd(bam_fpath: str,
                              target_seq_id: str,
-                             coverage_fpath: str) -> str:
+                             coverage_fpath: str,
+                             threads: int) -> str:
     # Function configures command to count coverages.
     # :param bam_fpath: path to bam file;
     # :param target_seq_id: target sequence id to count coverage for;
     # :param coverage_fpath: path to coverage file;
+    # :param threads: total number of threads that samtools may use;
+
+    # Samtools option `-@` accepts number of *additional* threads.
+    #   With a single thread, no option is passed at all thus letting
+    #   samtools use its own default value.
+    threads_options: List[str] = list()
+    if threads > 1:
+        threads_options.append(f'-@ {threads - 1}')
+    # end if
 
     return ' '.join(
         [
@@ -88,6 +101,7 @@ def _conf_samtools_depth_cmd(bam_fpath: str,
             '-a',
             '-J',
             '-g 256',
+        ] + threads_options + [
             f'-o {coverage_fpath}',
             bam_fpath,
         ]

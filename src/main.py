@@ -52,7 +52,8 @@ def main(version: str, last_update_date: str) -> None:
             cov_array: CoverageArray = _get_coverage(
                 args.bam_fpath,
                 args.outfpath,
-                record
+                record,
+                args.threads
             )
         except CoverageValidationError as err:
             logging.warning(str(err))
@@ -138,11 +139,13 @@ def _make_coverage_thresholds(args, cov_array):
 
 def _get_coverage(bam_fpath: str,
                   outfpath: str,
-                  record: SeqRecord) -> CoverageArray:
+                  record: SeqRecord,
+                  threads: int) -> CoverageArray:
     # Function obtains and validates coverage for a sequence
     # :param bam_fpath: path to BAM file;
     # :param outfpath: path to output file;
     # :param record: sequence record;
+    # :param threads: total number of threads that samtools may use;
     # :raises CoverageValidationError: if coverage validation fails;
 
     coverage_fpath: str = out.conf_path_to_depth_file(outfpath, record.id)
@@ -151,7 +154,8 @@ def _get_coverage(bam_fpath: str,
     cov_fpath: str = oc.count_coverage(
         bam_fpath,
         record.id,
-        coverage_fpath
+        coverage_fpath,
+        threads
     )
     logging.info('Coverage counting completed.')
 

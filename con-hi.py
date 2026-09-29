@@ -2,9 +2,9 @@
 
 import sys
 
-__version__  = '4.1.a'
+__version__  = '4.2.a'
 # Year, month, day
-__last_update_date__ = '2025-03-18'
+__last_update_date__ = '2026-09-29'
 __min_python_version__ = 3.6
 # __author__ = 'Maksim Sikolenko'
 

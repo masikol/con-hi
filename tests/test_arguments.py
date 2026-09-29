@@ -29,7 +29,8 @@ def some_args() -> args.HighlighterArgs:
         topology='linear',
         organism='.',
         keep_tmp_cov_file=False,
-        output_format='genbank'
+        output_format='genbank',
+        threads=1
     )
 # end def
 
@@ -166,11 +167,73 @@ def opts_coefficients_off(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
     ]
 # end def
 
+@pytest.fixture
+def threads_acceptable() -> str:
+    # Function returns a thread count that is valid on any machine
+    available_threads: int = args._get_available_threads()
+    return str(min(2, available_threads))
+# end def
+
+@pytest.fixture
+def opts_threads_ok(test_fasta_fpath, test_bam_fpath, threads_acceptable) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-t', threads_acceptable]
+    ]
+# end def
+
+@pytest.fixture
+def opts_threads_long_ok(test_fasta_fpath, test_bam_fpath, threads_acceptable) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['--threads', threads_acceptable]
+    ]
+# end def
+
+@pytest.fixture
+def opts_threads_NAN(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-t', '2X'] # <- non-numeric number of threads
+    ]
+# end def
+
+@pytest.fixture
+def opts_threads_zero(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-t', '0'] # <- zero threads
+    ]
+# end def
+
+@pytest.fixture
+def opts_threads_negative(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-t', '-1'] # <- negative number of threads
+    ]
+# end def
+
+@pytest.fixture
+def opts_threads_too_many(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        # ~~~ more threads than the machine has
+        ['-t', str(args._get_available_threads() + 1)]
+    ]
+# end def
+
 
 # === Fixtures for function `src.arguments.parse_arguments` ===
 
 @pytest.fixture
-def cmd_all_ok_short_options(test_fasta_fpath, test_bam_fpath, test_outfpath) -> Sequence[str]:
+def cmd_all_ok_short_options(test_fasta_fpath, test_bam_fpath, test_outfpath, threads_acceptable) -> Sequence[str]:
     return [
         'con-hi',
         '-f', test_fasta_fpath,
@@ -179,6 +242,7 @@ def cmd_all_ok_short_options(test_fasta_fpath, test_bam_fpath, test_outfpath) ->
         '-c', '10,20',
         '-X', '1.5,2.0',
         '-n',
+        '-t', threads_acceptable,
     ]
 # end def
 
@@ -270,6 +334,15 @@ def test_add_zero_theshold(some_args) -> None:
 
     expected_zero_coverage: int = 0
     assert some_args.lower_coverage_thresholds[0] == expected_zero_coverage
+# end def
+
+
+def test_get_available_threads() -> None:
+    # Function for testing function `src.arguments._get_available_threads`
+    available_threads: int = args._get_available_threads()
+
+    assert isinstance(available_threads, int)
+    assert available_threads >= 1
 # end def
 
 
@@ -438,13 +511,71 @@ class TestParseOptions:
         test_args: args.HighlighterArgs = args._parse_options(opts_coefficients_off)
         assert len(test_args.upper_coverage_coefficients) == 0
     # end def
+
+    def test_opts_threads_default(self, opts_keep_zero_threshold) -> None:
+        # Function tests that `_parse_options` defaults to a single thread
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_keep_zero_threshold)
+
+        default_threads: int = 1
+        assert test_args.threads == default_threads
+    # end def
+
+    def test_opts_threads_ok(self, opts_threads_ok, threads_acceptable) -> None:
+        # Function tests how `_parse_options` parses number of threads
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_threads_ok)
+
+        assert test_args.threads == int(threads_acceptable)
+    # end def
+
+    def test_opts_threads_long_ok(self, opts_threads_long_ok, threads_acceptable) -> None:
+        # Function tests how `_parse_options` parses long form of threads option
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_threads_long_ok)
+
+        assert test_args.threads == int(threads_acceptable)
+    # end def
+
+    def test_opts_threads_NAN(self, opts_threads_NAN) -> None:
+        # Function tests how `_parse_options` handles non-numeric number of threads
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_threads_NAN)
+        # end with
+    # end def
+
+    def test_opts_threads_zero(self, opts_threads_zero) -> None:
+        # Function tests how `_parse_options` handles zero number of threads
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_threads_zero)
+        # end with
+    # end def
+
+    def test_opts_threads_negative(self, opts_threads_negative) -> None:
+        # Function tests how `_parse_options` handles negative number of threads
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_threads_negative)
+        # end with
+    # end def
+
+    def test_opts_threads_too_many(self, opts_threads_too_many) -> None:
+        # Function tests how `_parse_options` handles number of threads
+        #   exceeding the number of threads available on the machine
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_threads_too_many)
+        # end with
+    # end def
 # end class
 
 
 class TestParseArguments:
     # Class for testing function `src.arguments.parse_arguments`
 
-    def test_cmd_all_ok_short_options(self, cmd_all_ok_short_options) -> None:
+    def test_cmd_all_ok_short_options(self, cmd_all_ok_short_options, threads_acceptable) -> None:
         # Function tests how `parse_arguments` parses correct short options
 
         # Backup argv
@@ -464,6 +595,7 @@ class TestParseArguments:
         assert test_args.disable_zero_cov_output == True
         assert test_args.topology == 'linear'
         assert test_args.organism == '.'
+        assert test_args.threads == int(threads_acceptable)
 
         obtained_threshold_repr: str = ','.join(
             map(str, test_args.lower_coverage_thresholds)

@@ -1,5 +1,13 @@
 # con-hi changelog
 
+# 2026-09-29 edition
+
+## Version `4.2.a`
+
+New option: `-t / --threads`. It sets the total number of threads that `samtools depth` may use while counting coverage. Since the samtools option `-@` accepts number of *additional* threads, values greater than 1 are passed to samtools as `-@` (value - 1). With the default value (`1`), no `-@` option is passed at all thus leaving the command exactly as it was in previous versions.
+
+The specified number of threads must not exceed the number of threads available on the machine.
+
 # 2026-03-18 edition
 
 ## Version `4.1.a`

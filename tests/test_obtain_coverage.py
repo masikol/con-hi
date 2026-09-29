@@ -23,6 +23,7 @@ class TestConfSamtoolsDepthCmd:
             test_coverage_fpath,
             first_test_seq_id) -> None:
         # Function tests that function `_conf_samtools_depth_cmd` returns correct command
+        #   when a single thread is used
         ref_fasta_fpath: str = 'some_file.fasta'
         bam_fpath: str = 'mapping.sorted.bam'
 
@@ -30,10 +31,66 @@ class TestConfSamtoolsDepthCmd:
         observed: str = oc._conf_samtools_depth_cmd(
             bam_fpath,
             first_test_seq_id,
-            test_coverage_fpath
+            test_coverage_fpath,
+            1
         )
 
         assert observed == expected
+    # end def
+
+    def test_samtools_depth_cmd_single_thread_has_no_threads_option(
+            self,
+            test_coverage_fpath,
+            first_test_seq_id) -> None:
+        # Function tests that function `_conf_samtools_depth_cmd` passes no
+        #   `-@` option for a single thread thus letting samtools use its default
+        bam_fpath: str = 'mapping.sorted.bam'
+
+        observed: str = oc._conf_samtools_depth_cmd(
+            bam_fpath,
+            first_test_seq_id,
+            test_coverage_fpath,
+            1
+        )
+
+        assert '-@' not in observed
+    # end def
+
+    def test_samtools_depth_cmd_two_threads(
+            self,
+            test_coverage_fpath,
+            first_test_seq_id) -> None:
+        # Function tests that function `_conf_samtools_depth_cmd` returns correct command
+        #   when two threads are used
+        bam_fpath: str = 'mapping.sorted.bam'
+
+        expected: str = f'samtools depth -r {first_test_seq_id} -a -J -g 256 -@ 1 -o {test_coverage_fpath} {bam_fpath}'
+        observed: str = oc._conf_samtools_depth_cmd(
+            bam_fpath,
+            first_test_seq_id,
+            test_coverage_fpath,
+            2
+        )
+
+        assert observed == expected
+    # end def
+
+    def test_samtools_depth_cmd_four_threads(
+            self,
+            test_coverage_fpath,
+            first_test_seq_id) -> None:
+        # Function tests that function `_conf_samtools_depth_cmd` passes
+        #   number of *additional* threads to samtools
+        bam_fpath: str = 'mapping.sorted.bam'
+
+        observed: str = oc._conf_samtools_depth_cmd(
+            bam_fpath,
+            first_test_seq_id,
+            test_coverage_fpath,
+            4
+        )
+
+        assert '-@ 3' in observed
     # end def
 # end class
 
@@ -62,7 +119,8 @@ class TestCountCovForAllRefs:
             cov_fpath: str = oc.count_coverage(
                 test_bam_fpath,
                 seq_id,
-                test_coverage_fpath
+                test_coverage_fpath,
+                1
             )
 
             # Check if file exists
@@ -102,7 +160,8 @@ class TestGetCoverageForReference:
         cov_fpath: str = oc.count_coverage(
             test_bam_fpath,
             first_test_seq_id,
-            test_coverage_fpath
+            test_coverage_fpath,
+            1
         )
 
         cov_array: CoverageArray = oc.get_coverage_for_reference(
@@ -125,7 +184,8 @@ class TestGetCoverageForReference:
         cov_fpath: str = oc.count_coverage(
             test_bam_fpath,
             second_test_seq_id,
-            test_coverage_fpath
+            test_coverage_fpath,
+            1
         )
 
         cov_array: CoverageArray = oc.get_coverage_for_reference(

@@ -109,7 +109,7 @@ def upper_median_cov_threshold() -> UpperMedianCoverageThreshold:
 def coverage_array_inner(test_bam_fpath: str,
                          test_coverage_fpath: str,
                          first_test_seq_id: str) -> CoverageArray:
-    cov_fpath: str = oc.count_coverage(test_bam_fpath, first_test_seq_id, test_coverage_fpath)
+    cov_fpath: str = oc.count_coverage(test_bam_fpath, first_test_seq_id, test_coverage_fpath, 1)
     return oc.get_coverage_for_reference(cov_fpath)
 # end def
 
@@ -118,7 +118,7 @@ def coverage_array_inner(test_bam_fpath: str,
 def coverage_array_edge(test_bam_fpath: str,
                         test_coverage_fpath: str,
                         second_test_seq_id: str) -> CoverageArray:
-    cov_fpath: str = oc.count_coverage(test_bam_fpath, second_test_seq_id, test_coverage_fpath)
+    cov_fpath: str = oc.count_coverage(test_bam_fpath, second_test_seq_id, test_coverage_fpath, 1)
     return oc.get_coverage_for_reference(cov_fpath)
 # end def
 
@@ -127,6 +127,6 @@ def coverage_array_edge(test_bam_fpath: str,
 def coverage_array_inner_upper(test_bam_fpath: str,
                                test_coverage_fpath: str,
                                third_test_seq_id: str) -> CoverageArray:
-    cov_fpath: str = oc.count_coverage(test_bam_fpath, third_test_seq_id, test_coverage_fpath)
+    cov_fpath: str = oc.count_coverage(test_bam_fpath, third_test_seq_id, test_coverage_fpath, 1)
     return oc.get_coverage_for_reference(cov_fpath)
 # end def

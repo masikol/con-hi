@@ -29,7 +29,8 @@ class HighlighterArgs:
         topology: str,
         organism: str,
         keep_tmp_cov_file: bool,
-        output_format: str) -> None:
+        output_format: str,
+        threads: int) -> None:
 
         self.target_fasta_fpath: str = target_fasta_fpath
         self.target_seq_ids: Set[str] = target_seq_ids
@@ -47,6 +48,7 @@ class HighlighterArgs:
         self.organism: str = organism
         self.keep_tmp_cov_file = keep_tmp_cov_file
         self.output_format: str = output_format
+        self.threads: int = threads
     # end def
 
 
@@ -64,6 +66,7 @@ class HighlighterArgs:
   organism: `{self.organism}`
   keep_tmp_cov_file: {self.keep_tmp_cov_file}
   output_format: `{self.output_format}`
+  threads: {self.threads}
  )"""
     # end def
 
@@ -80,7 +83,7 @@ def parse_arguments() -> HighlighterArgs:
     try:
         opts, args = getopt.gnu_getopt(
             sys.argv[1:],
-            'hvf:r:b:o:c:C:X:l:nkO:',
+            'hvf:r:b:o:c:C:X:l:nkO:t:',
             [
                 'help',
                 'version',
@@ -97,6 +100,7 @@ def parse_arguments() -> HighlighterArgs:
                 'organism=',
                 'keep-temp-cov-file',
                 'output-format=',
+                'threads=',
             ]
         )
     except getopt.GetoptError as err:
@@ -150,7 +154,8 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
         topology='linear',
         organism='.',
         keep_tmp_cov_file=False,
-        output_format='genbank'
+        output_format='genbank',
+        threads=1
     )
 
     # Parse command line options
@@ -315,6 +320,31 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 platf_depend_exit(2)
             # end if
             args.output_format = arg
+
+        # Number of threads for coverage estimation
+        elif opt in ('-t', '--threads'):
+            try:
+                threads = int(arg)
+                if threads < 1:
+                    raise ValueError
+                # end if
+            except ValueError:
+                logging.error(f'\aError: invalid number of threads: `{arg}`')
+                logging.error('It must be a positive integer number.')
+                platf_depend_exit(2)
+            # end try
+
+            available_threads: int = _get_available_threads()
+            if threads > available_threads:
+                logging.error(
+                    f'\aError: `{threads}` threads requested, '
+                    f'but only {available_threads} thread(s) available on this machine.'
+                )
+                logging.error('Specify a number of threads not greater than that.')
+                platf_depend_exit(2)
+            # end if
+
+            args.threads = threads
         # end if
     # end for
 
@@ -349,6 +379,17 @@ def _is_fasta(fpath: str) -> bool:
 def _is_bam(fpath: str) -> bool:
     bam_pattern: str = r'.+\.bam'
     return not re.match(bam_pattern, fpath) is None
+# end def
+
+
+def _get_available_threads() -> int:
+    # Function reports how many threads are available for the machine
+    try:
+        # On Linux, respect CPU affinity (e.g. `taskset`, cgroup pinning)
+        return len(os.sched_getaffinity(0))
+    except AttributeError:
+        return os.cpu_count() or 1
+    # end try
 # end def
 
 

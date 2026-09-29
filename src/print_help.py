@@ -66,5 +66,11 @@ def print_help(version: str, last_update_date: str) -> None:
     print("    Don't delete temporary TSV file `coverages.tsv` after work of the program.")
     print('    The program creates this file in the same directory where the "-o" file is located.')
     print('    Default behaviour is to delete this file afterwards.')
+    print('-t or --threads:')
+    print('    Total number of threads that `samtools depth` may use.')
+    print('    Values greater than 1 are passed to samtools as `-@` (value - 1),')
+    print('    Must be int >= 1 and must not exceed the number of threads')
+    print('    available on the machine.')
+    print('    Default: 1.')
     print()
 # end def

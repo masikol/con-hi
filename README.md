@@ -2,7 +2,7 @@
 
 “Con-hi” means “**con**sensus-**hi**ghlighter”.
 
-Latest version is `4.1.a` (2026-03-18 edition).
+Latest version is `4.2.a` (2026-09-29 edition).
 
 ## Description
 
@@ -113,6 +113,15 @@ You can specify custom coverage theshold(s) by passing comma-separated list of t
     Don't delete temporary TSV file "coverages.tsv" after work of the program.
     The program creates this file in the same directory where the "-o" file is located.
     Default behaviour is to delete this file afterwards.
+
+-t or --threads:
+    Total number of threads that `samtools depth` may use.
+    Values greater than 1 are passed to samtools as `-@` (value - 1),
+    since the samtools option `-@` accepts number of additional threads.
+    With the default value, no `-@` option is passed at all,
+    letting samtools use its own default value.
+    Must be int >= 1 and must not exceed the number of threads available on the machine.
+    Default: 1.
 ```
 \* - mandatory option
 
@@ -199,4 +208,12 @@ Output results in BED format instead of GenBank:
 
 ```bash
 ./con-hi.py -f my_sequence.fasta -b my_mapping.sorted.bam -O bed
+```
+
+### Example 8. How to use `-t` option
+
+Let `samtools depth` count coverage using up to 4 (1 + 3 *additional)* threads in total:
+
+```bash
+./con-hi.py -f my_sequence.fasta -b my_mapping.sorted.bam -t 3
 ```
