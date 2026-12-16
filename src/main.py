@@ -61,7 +61,6 @@ def main(version: str, last_update_date: str) -> None:
             logging.warning(str(err))
             has_warnings = True
             continue
-        # end try
 
         record = _annotate_sequence_features(
             record,
@@ -79,18 +78,14 @@ def main(version: str, last_update_date: str) -> None:
         )
         if not args.keep_tmp_cov_file:
             _try_rm_temp_file(coverage_fpath)
-        # end if
 
         sys.stderr.write('=' * 20 + '\n')
-    # end for
 
     if args.tmpdir is not None and not args.keep_tmp_cov_file:
         _try_rm_temp_dir(args.tmpdir)
-    # end if
 
     warning_msg: str = ' with warnings' if has_warnings else ''
     logging.info(f'Completed{warning_msg}! Fare you well!')
-# end def
 
 
 def _create_outdir_from_outfile(outfpath: str) -> None:
@@ -107,9 +102,6 @@ def _create_outdir_from_outfile(outfpath: str) -> None:
             logging.error(f'Cannot create output directory `{outdpath}`.')
             logging.error(str(err))
             platf_depend_exit(1)
-        # end try
-    # end if
-# end def
 
 
 def _try_rm_temp_file(file_path):
@@ -118,8 +110,6 @@ def _try_rm_temp_file(file_path):
     except OSError as err:
         logging.warning('Cannot remove temporary file `{}`'.format(file_path))
         logging.warning(str(err))
-    # end try
-# end def
 
 
 def _try_rm_temp_dir(dir_path):
@@ -128,8 +118,6 @@ def _try_rm_temp_dir(dir_path):
     except OSError as err:
         logging.warning('Cannot remove temporary directory `{}`'.format(dir_path))
         logging.warning(str(err))
-    # end try
-# end def
 
 
 def _make_coverage_thresholds(args, cov_array):
@@ -156,7 +144,6 @@ def _make_coverage_thresholds(args, cov_array):
            + lower_median_coverage_thresholds \
            + upper_coverage_thresholds \
            + upper_median_coverage_thresholds
-# end def
 
 
 def _get_coverage(bam_fpath: str,
@@ -189,7 +176,6 @@ def _get_coverage(bam_fpath: str,
         raise CoverageValidationError(
             'Coverage values for this sequence are not found'
         )
-    # end try
 
     if len(cov_array) == 0:
         raise CoverageValidationError(
@@ -198,7 +184,6 @@ def _get_coverage(bam_fpath: str,
             f'id of this sequence specified in fasta header (i.e. `{record.id}`). '
             'Skipping this sequence.'
         )
-    # end if
 
     if len(cov_array) != len(record.seq):
         raise CoverageValidationError(
@@ -208,10 +193,8 @@ def _get_coverage(bam_fpath: str,
             'Re-creating the bam file might be the solution of this issue. '
             'Skipping this sequence.'
         )
-    # end if
 
     return cov_array
-# end def
 
 
 def _dedupl_jump_features(new_features: MutableSequence[SeqFeature],
@@ -234,11 +217,8 @@ def _dedupl_jump_features(new_features: MutableSequence[SeqFeature],
         )
         if key in extant_keys:
             del new_features[i]
-        # end if
-    # end for
 
     return new_features
-# end def
 
 
 def _annotate_sequence_features(record: SeqRecord,
@@ -275,7 +255,6 @@ def _annotate_sequence_features(record: SeqRecord,
                 sum_feature_lengths
             )
         )
-    # end for
 
     for jump_threshold in args.jump_thresholds:
         logging.info(
@@ -300,10 +279,8 @@ def _annotate_sequence_features(record: SeqRecord,
                 len(jump_features)
             )
         )
-    # end for
 
     return record
-# end def
 
 
 def _write_output(record: SeqRecord,
@@ -330,7 +307,5 @@ def _write_output(record: SeqRecord,
             cov_array,
             args.outfpath
         )
-    # end if
 
     logging.info(f'Annotated sequence saved to `{args.outfpath}`.')
-# end def

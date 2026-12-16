@@ -12,7 +12,6 @@ FeatureList = NewType('FeatureList', MutableSequence[SeqFeature])
 @pytest.fixture
 def empty_feature_list() -> FeatureList:
     return []
-# end def
 
 @pytest.fixture
 def feature_list_1() -> FeatureList:
@@ -22,7 +21,6 @@ def feature_list_1() -> FeatureList:
     return [
         SeqFeature(FeatureLocation(offset, offset + l)) for l in lengths
     ]
-# end def
 
 
 class TestFilterFeatures:
@@ -37,7 +35,6 @@ class TestFilterFeatures:
         )
 
         assert len(filtered_features) == 0
-    # end def
 
     def test_all_features_fail(self, feature_list_1) -> None:
         # Test how the function hadles empty feature list
@@ -48,7 +45,6 @@ class TestFilterFeatures:
         )
 
         assert len(filtered_features) == 0
-    # end def
 
     def test_some_features_fail(self, feature_list_1) -> None:
         # Test how the function hadles empty feature list
@@ -59,7 +55,6 @@ class TestFilterFeatures:
         )
 
         assert len(filtered_features) == 2
-    # end def
 
     def test_all_features_pass(self, feature_list_1) -> None:
         # Test how the function hadles empty feature list
@@ -70,5 +65,3 @@ class TestFilterFeatures:
         )
 
         assert len(filtered_features) == len(feature_list_1)
-    # end def
-# end class

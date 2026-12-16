@@ -31,8 +31,5 @@ def dedupl_features(
         # If feature at this location exists -- remove it from `extant_features`
         if start_end in extant_coords:
             del new_features[i]
-        # end if
-    # end for
 
     return new_features
-# end def

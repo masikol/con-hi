@@ -11,27 +11,21 @@ class UpperCoverageThreshold(CoverageThreshold):
                 'Negative value passed to constructor of class '
                 f'`{self.__class__}`: `{cov_threshold_value}`'
             )
-        # end if
 
         self._value: int = cov_threshold_value
 
         # Zero coverage requires different label
         self._label: str = f'coverage > {self._value}'
-    # end def
 
     def test_coverage(self, cov: int) -> bool:
         # Function checks if current coverage `cov` is below our threshold
         if cov is None:
             return False
-        # end if
 
         return cov > self._value
-    # end def
 
     def __repr__(self):
         return f'<UpperCoverageThreshold: {self._value}, label:`{self._label}`>'
-    # end def
-# end class
 
 
 class UpperMedianCoverageThreshold(CoverageThreshold):
@@ -43,7 +37,6 @@ class UpperMedianCoverageThreshold(CoverageThreshold):
                 'Negative value passed to constructor of class '
                 f'`{self.__class__}`: `{cov_threshold_coef}`'
             )
-        # end if
 
         # Floor product
         self._value: int = int(median_coverage * cov_threshold_coef)
@@ -54,18 +47,13 @@ class UpperMedianCoverageThreshold(CoverageThreshold):
             times_sign,
             self._value
         )
-    # end def
 
     def test_coverage(self, cov: int) -> bool:
         # Function checks if current coverage `cov` is above our threshold
         if cov is None:
             return False
-        # end if
 
         return cov > self._value
-    # end def
 
     def __repr__(self):
         return f'<UpperMedianCoverageThreshold: {self._value}, label:`{self._label}`>'
-    # end def
-# end class

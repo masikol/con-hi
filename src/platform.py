@@ -7,6 +7,4 @@ def platf_depend_exit(exit_code: int = 0):
     # :type exit_code: int;
     if sys.platform.startswith('win'):
         input('Press ENTER to exit:')
-    # end if
     sys.exit(exit_code)
-# end def

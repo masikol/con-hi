@@ -17,8 +17,6 @@ class TestLowerCoverageThreshold:
         # Test if proper exception is raised on invalid coverage value passed to constructor
         with pytest.raises(ValueError):
             LowerCoverageThreshold(-9)
-        # end with
-    # end def
 
     def test_valid_coverage(self) -> None:
         thr_value: int = 7
@@ -29,7 +27,6 @@ class TestLowerCoverageThreshold:
         assert cov_threshold.test_coverage(thr_value - 1) == True
         assert cov_threshold.test_coverage(thr_value) == False
         assert cov_threshold.test_coverage(thr_value + 1) == False
-    # end def
 
 
     def test_zero_coverage(self) -> None:
@@ -40,8 +37,6 @@ class TestLowerCoverageThreshold:
         assert cov_threshold.get_label() == 'zero coverage'
         assert cov_threshold.test_coverage(thr_value) == True
         assert cov_threshold.test_coverage(thr_value + 1) == False
-    # end def
-# end class
 
 
 class TestLowerMedianCoverageThreshold:
@@ -54,8 +49,6 @@ class TestLowerMedianCoverageThreshold:
         # Test if proper exception is raised on invalid coefficient passed to constructor
         with pytest.raises(ValueError):
             LowerMedianCoverageThreshold(-9, coverage_array_inner.median_coverage)
-        # end with
-    # end def
 
     def test_valid_coverage(self, coverage_array_inner) -> None:
         thr_coef: float = 0.5
@@ -74,5 +67,3 @@ class TestLowerMedianCoverageThreshold:
         assert cov_threshold.test_coverage(final_thr_value - 1) == True
         assert cov_threshold.test_coverage(final_thr_value) == False
         assert cov_threshold.test_coverage(final_thr_value + 1) == False
-    # end def
-# end class

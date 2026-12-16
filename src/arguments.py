@@ -57,7 +57,6 @@ class HighlighterArgs:
         self.output_format: str = output_format
         self.threads: int = threads
         self.tmpdir: Optional[str] = tmpdir
-    # end def
 
 
     def __repr__(self) -> str:
@@ -80,9 +79,7 @@ class HighlighterArgs:
   threads: {self.threads}
   tmpdir: `{self.tmpdir}`
  )"""
-    # end def
 
-# end class
 
 
 def parse_arguments() -> HighlighterArgs:
@@ -122,7 +119,6 @@ def parse_arguments() -> HighlighterArgs:
     except getopt.GetoptError as err:
         logging.error(str(err))
         platf_depend_exit(2)
-    # end try
 
     # Check positional arguments: their existance is an error signal
     if len(args) != 0:
@@ -131,9 +127,7 @@ def parse_arguments() -> HighlighterArgs:
         arg: str
         for arg in args:
             logging.error(f'`{arg}`')
-        # end for
         platf_depend_exit(2)
-    # end if
 
     # Parse options
     args: HighlighterArgs = _parse_options(opts)
@@ -142,15 +136,12 @@ def parse_arguments() -> HighlighterArgs:
     if args.target_fasta_fpath is None:
         logging.error('Error: option `-f` (`--target-fasta`) is mandatory.')
         platf_depend_exit(2)
-    # end if
 
     if args.bam_fpath is None:
         logging.error('Error: option `-b` (`--bam`) is mandatory.')
         platf_depend_exit(2)
-    # end if
 
     return args
-# end def
 
 
 def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
@@ -189,14 +180,12 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             if not os.path.isfile(arg):
                 logging.error(f'\aError: file {arg}` does not exist.')
                 platf_depend_exit(2)
-            # end if
 
             if not _is_fasta(arg):
                 logging.error('\aError: only plain fasta or gzipped fasta are supported.')
                 logging.error(f'Erroneous file: `{arg}`.')
                 logging.error('Allowed extentions: `.fasta(.gz)`, `.fa(.gz)`, `.fna(.gz)`.')
                 platf_depend_exit(2)
-            # end if
 
             args.target_fasta_fpath = arg
 
@@ -210,13 +199,11 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             if not os.path.isfile(arg):
                 logging.error(f'\aError: file {arg}` does not exist.')
                 platf_depend_exit(2)
-            # end if
 
             if not _is_bam(arg):
                 logging.error(f'\aError: file `{arg}` does not seem like a BAM file.')
                 logging.error('The program only accepts BAM files having `.bam` extentions')
                 platf_depend_exit(2)
-            # end if
 
             args.bam_fpath = arg
 
@@ -229,7 +216,6 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             if arg == 'off':
                 args.lower_coverage_thresholds = list()
                 continue
-            # end if
 
             cov_strings: Sequence[str] = arg.split(_ARG_SEP)
 
@@ -238,10 +224,8 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error(f'\aError: invalid coverage thresholds in `{arg}`:')
                 for s in invalid_strings:
                     logging.error(f'  `{s}`')
-                # end for
                 logging.error('Coverage thesholds must be positive integer numbers.')
                 platf_depend_exit(2)
-            # end if
 
             # Now cast coverages to int and sort them in ascending order
             coverage_thresholds: Sequence[int] = tuple(
@@ -255,7 +239,6 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             if arg == 'off':
                 args.upper_coverage_thresholds = list()
                 continue
-            # end if
 
             cov_strings: Sequence[str] = arg.split(_ARG_SEP)
 
@@ -264,10 +247,8 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error(f'\aError: invalid coverage thresholds in `{arg}`:')
                 for s in invalid_strings:
                     logging.error(f'  `{s}`')
-                # end for
                 logging.error('Coverage thesholds must be positive integer numbers.')
                 platf_depend_exit(2)
-            # end if
 
             # Now cast coverages to int and sort them in ascending order
             coverage_thresholds: Sequence[int] = tuple(
@@ -281,7 +262,6 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             if arg == 'off':
                 args.upper_coverage_coefficients = list()
                 continue
-            # end if
 
             coef_strings: Sequence[str] = arg.split(_ARG_SEP)
 
@@ -290,10 +270,8 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error(f'\aError: invalid coverage coefficient in `{arg}`:')
                 for s in invalid_strings:
                     logging.error(f'`{s}`')
-                # end for
                 logging.error('Coverage coefficients must be positive numbers.')
                 platf_depend_exit(2)
-            # end if
 
             # Now cast coverages to int and sort them in ascending order
             coverage_coefficients: Sequence[float] = tuple(
@@ -307,7 +285,6 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             if arg == 'off':
                 args.lower_coverage_coefficients = list()
                 continue
-            # end if
 
             coef_strings: Sequence[str] = arg.split(_ARG_SEP)
 
@@ -316,10 +293,8 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error(f'\aError: invalid coverage coefficient in `{arg}`:')
                 for s in invalid_strings:
                     logging.error(f'`{s}`')
-                # end for
                 logging.error('Coverage coefficients must be positive numbers.')
                 platf_depend_exit(2)
-            # end if
 
             # Now cast coverages to float and sort them in ascending order
             coverage_coefficients: Sequence[float] = tuple(
@@ -333,7 +308,6 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             if arg == 'off':
                 args.jump_thresholds = list()
                 continue
-            # end if
 
             jump_strings: Sequence[str] = arg.split(_ARG_SEP)
 
@@ -342,10 +316,8 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error(f'\aError: invalid coverage jump threshold in `{arg}`:')
                 for s in invalid_strings:
                     logging.error(f'  `{s}`')
-                # end for
                 logging.error('Coverage jump thresholds must be positive integer numbers.')
                 platf_depend_exit(2)
-            # end if
 
             jump_thresholds: Sequence[int] = tuple(
                 (int(jump_str) for jump_str in sorted(jump_strings, key=int))
@@ -359,12 +331,10 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 jump_step: int = int(arg)
                 if jump_step < 1:
                     raise ValueError
-                # end if
             except ValueError:
                 logging.error(f'\aError: invalid jump step: `{arg}`')
                 logging.error('Jump step must be a positive integer number.')
                 platf_depend_exit(2)
-            # end try
 
             args.jump_step = jump_step
 
@@ -378,12 +348,10 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 min_feature_len = int(arg)
                 if min_feature_len < 0:
                     raise ValueError
-                # end if
             except ValueError:
                 logging.error(f'\aError: invalid minimum feature length: `{arg}`')
                 logging.error('It must be non-negative negative number.')
                 platf_depend_exit(2)
-            # end try
             args.min_feature_len = min_feature_len
 
         # Molecule topology for annotation
@@ -408,7 +376,6 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error(f'\aError: invalid output format `{arg}`.')
                 logging.error('Allowed values: {}.'.format(', '.join(valid_formats)))
                 platf_depend_exit(2)
-            # end if
             args.output_format = arg
 
         # Number of threads for coverage estimation
@@ -417,12 +384,10 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 threads = int(arg)
                 if threads < 1:
                     raise ValueError
-                # end if
             except ValueError:
                 logging.error(f'\aError: invalid number of threads: `{arg}`')
                 logging.error('It must be a positive integer number.')
                 platf_depend_exit(2)
-            # end try
 
             available_threads: int = _get_available_threads()
             if threads > available_threads:
@@ -432,16 +397,12 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 )
                 logging.error('Specify a number of threads not greater than that.')
                 platf_depend_exit(2)
-            # end if
 
             args.threads = threads
-        # end if
-    # end for
 
     # Add zero coverage threshold, if no disabling is specified
     if not args.disable_zero_cov_output and len(args.lower_coverage_thresholds) != 0:
         _add_zero_theshold(args)
-    # end if
 
     # Warn if extension doesn't match format
     if args.output_format == 'bed' and args.outfpath.endswith(('.gbk', '.gb')):
@@ -454,22 +415,18 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
             f'Output format is `{arg}` but file has `.bed` extension. '
             'Consider using `.gbk` or `.gb` extension instead.'
         )
-    # end if
 
     return args
-# end def
 
 
 def _is_fasta(fpath: str) -> bool:
     fasta_pattern: str = r'.+\.f(ast|n)?a(\.gz)?'
     return not re.match(fasta_pattern, fpath) is None
-# end def
 
 
 def _is_bam(fpath: str) -> bool:
     bam_pattern: str = r'.+\.bam'
     return not re.match(bam_pattern, fpath) is None
-# end def
 
 
 def _get_available_threads() -> int:
@@ -479,8 +436,6 @@ def _get_available_threads() -> int:
         return len(os.sched_getaffinity(0))
     except AttributeError:
         return os.cpu_count() or 1
-    # end try
-# end def
 
 
 def _add_zero_theshold(args: HighlighterArgs) -> None:
@@ -490,7 +445,6 @@ def _add_zero_theshold(args: HighlighterArgs) -> None:
     coverage_thresholds_with_zero: Sequence[int] = (0,) + args.lower_coverage_thresholds
 
     args.lower_coverage_thresholds = coverage_thresholds_with_zero
-# end def
 
 
 def _coverage_not_parsable(string: str) -> bool:
@@ -503,15 +457,12 @@ def _coverage_not_parsable(string: str) -> bool:
         cov: int = int(string)
         if cov < 1:
             raise ValueError
-        # end if
     except ValueError:
         cov_is_not_parsable = True
     else:
         cov_is_not_parsable = False
-    # end try
 
     return cov_is_not_parsable
-# end def
 
 
 def _coefficient_not_parsable(string: str) -> bool:
@@ -524,12 +475,9 @@ def _coefficient_not_parsable(string: str) -> bool:
         ceof: float = float(string)
         if ceof < 0.0:
             raise ValueError
-        # end if
     except ValueError:
         coef_is_not_parsable = True
     else:
         coef_is_not_parsable = False
-    # end try
 
     return coef_is_not_parsable
-# end def

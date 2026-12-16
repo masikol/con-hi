@@ -44,7 +44,6 @@ def highlight_coverage_features(cov_array: CoverageArray,
             #   thus a GenBank entry of 123..150 (one based counting)
             #   becomes a location of [122:150] (zero based counting).
             feature_start = i # do not make it 1-based
-        # end if
 
         # If we leave low-coverage region -- set `feature_end`
         if test_coverage(curr_cov) and not test_coverage(next_cov):
@@ -66,11 +65,8 @@ def highlight_coverage_features(cov_array: CoverageArray,
             # Reset
             feature_start = None
             feature_end = None
-        # end if
-    # end for
 
     return feature_list
-# end def
 
 
 def highlight_jump_features(cov_array: CoverageArray,
@@ -101,8 +97,5 @@ def highlight_jump_features(cov_array: CoverageArray,
                     }
                 )
             )
-        # end if
-    # end for
 
     return feature_list
-# end def

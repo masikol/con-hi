@@ -20,12 +20,10 @@ from tests.fixtures import first_test_seq_len, \
 @pytest.fixture
 def plain_fasta() -> str:
     return os.path.join(os.getcwd(), 'tests', 'data', 'test_reference.fasta')
-# end def
 
 @pytest.fixture
 def gzipped_fasta() -> str:
     return os.path.join(os.getcwd(), 'tests', 'data', 'test_reference.fasta.gz')
-# end def
 
 @pytest.fixture
 def target_seq_ids() -> Set[str]:
@@ -33,7 +31,6 @@ def target_seq_ids() -> Set[str]:
         'test_seq_1',
         'test_seq_3',
     }
-# end def
 
 
 # == Fixtures for testing fucntion `src.parse_fasta_reference._validate_fasta_records` ==
@@ -41,7 +38,6 @@ def target_seq_ids() -> Set[str]:
 @pytest.fixture
 def empty_seq_list() -> Sequence[SeqRecord]:
     return []
-# end def
 
 @pytest.fixture
 def unambig_dna_seq_records() -> Sequence[SeqRecord]:
@@ -50,7 +46,6 @@ def unambig_dna_seq_records() -> Sequence[SeqRecord]:
         SeqRecord(Seq('CTTGTAGATCTGTTCTCTAAA')),
         SeqRecord(Seq('CATTGTTGAGATCACATAATAATTGATCGAGTTAATCTGGAGGATCTGTTTACTTTGGTC')),
     ]
-# end def
 
 @pytest.fixture
 def ambig_dna_seq_records() -> Sequence[SeqRecord]:
@@ -62,7 +57,6 @@ def ambig_dna_seq_records() -> Sequence[SeqRecord]:
         SeqRecord(Seq('CATTGTTGAGATCACATAATAATTGATCGAGTTBDHVNGGAGGATCTGTTTACTTTGGTC')),
         #                                           ~~~~~
     ]
-# end def
 
 @pytest.fixture
 def invalid_dna_seq_records() -> Sequence[SeqRecord]:
@@ -74,7 +68,6 @@ def invalid_dna_seq_records() -> Sequence[SeqRecord]:
         SeqRecord(Seq('CATTGTTGAGATCACAT888GAGTTBDHVNGXXGGATCTGTTTACTTTGGTC')),
         #                           ~~~           ~~
     ]
-# end def
 
 
 class TestIsPlainText:
@@ -83,15 +76,11 @@ class TestIsPlainText:
     def test_true_plain_fasta(self, plain_fasta) -> None:
         # Function testes how `_is_plain_text` recognizes plain files
         assert pfr._is_plain_text(plain_fasta) == True
-    # end def
 
     def test_gzipped_fasta(self, gzipped_fasta) -> None:
         # Function testes how `_is_plain_text` recognizes gzipped files
         with pytest.raises(pfr._InvalidFileError):
             pfr._is_plain_text(gzipped_fasta)
-        # end with
-    # end def
-# end class
 
 
 class TestIsGzipped:
@@ -100,13 +89,10 @@ class TestIsGzipped:
     def test_gzipped_fasta(self, gzipped_fasta) -> None:
         # Function testes how `_is_gzipped` recognizes gzipped files
         assert pfr._is_gzipped(gzipped_fasta) == True
-    # end def
 
     def test_true_plain_fasta(self, plain_fasta) -> None:
         # Function testes how `_is_gzipped` recognizes plain files
         assert pfr._is_gzipped(plain_fasta) == False
-    # end def
-# end class
 
 
 class TestValidateFastaRecords:
@@ -118,8 +104,6 @@ class TestValidateFastaRecords:
         # Should raise a ValueError
         with pytest.raises(ValueError):
             pfr._validate_fasta_records(empty_seq_list)
-        # end with
-    # end def
 
     def test_unambig_seq_records(self, unambig_dna_seq_records) -> None:
         # Function tests how `_validate_fasta_records` handles set
@@ -127,7 +111,6 @@ class TestValidateFastaRecords:
 
         # Should not raise any exception
         assert pfr._validate_fasta_records(unambig_dna_seq_records) == None
-    # end def
 
     def test_ambig_seq_records(self, ambig_dna_seq_records) -> None:
         # Function tests how `_validate_fasta_records` handles set
@@ -135,7 +118,6 @@ class TestValidateFastaRecords:
 
         # Should not raise any exception
         assert pfr._validate_fasta_records(ambig_dna_seq_records) == None
-    # end def
 
     def test_invalid_dna_records(self, invalid_dna_seq_records) -> None:
         # Function tests how `_validate_fasta_records` handles set
@@ -144,9 +126,6 @@ class TestValidateFastaRecords:
         # Should raise a ValueError
         with pytest.raises(ValueError):
             pfr._validate_fasta_records(invalid_dna_seq_records)
-        # end with
-    # end def
-# end class
 
 
 class TestParseFastaReference:
@@ -175,7 +154,6 @@ class TestParseFastaReference:
 
         expected_seq_len = third_test_seq_len
         assert len(fasta_records[2]) == expected_seq_len
-    # end def
 
     def test_parse_gzipped_fasta(
         self,
@@ -200,7 +178,6 @@ class TestParseFastaReference:
 
         expected_seq_len = third_test_seq_len
         assert len(fasta_records[2]) == expected_seq_len
-    # end def
 
     def test_subset_target_seq_ids(self,
                                    plain_fasta: str,
@@ -217,5 +194,3 @@ class TestParseFastaReference:
             map(lambda sr: sr.id, fasta_records)
         )
         assert observed == expected
-    # end def
-# end class

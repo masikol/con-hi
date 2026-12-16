@@ -94,4 +94,3 @@ def print_help(version: str, last_update_date: str) -> None:
     print('    available on the machine.')
     print('    Default: 1.')
     print()
-# end def

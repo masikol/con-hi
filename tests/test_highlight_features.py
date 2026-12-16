@@ -22,7 +22,6 @@ from tests.fixtures import test_bam_fpath, test_outfpath, \
 @pytest.fixture
 def zero_cov_threshold() -> LowerCoverageThreshold:
     return LowerCoverageThreshold(0)
-# end def
 
 
 class TestHighlightCoverageFeatures:
@@ -63,7 +62,6 @@ class TestHighlightCoverageFeatures:
         # Test feature note
         expected_note: str = note
         assert ftr.qualifiers['note'] == expected_note
-    # end def
 
 
     def test_highlight_inner_zerocov_region(self, coverage_array_inner, zero_cov_threshold) -> None:
@@ -101,7 +99,6 @@ class TestHighlightCoverageFeatures:
         # Test feature note
         expected_note: str = note
         assert ftr.qualifiers['note'] == expected_note
-    # end def
 
 
     def test_highlight_edge_region(self, coverage_array_edge, nonzero_cov_threshold) -> None:
@@ -139,7 +136,6 @@ class TestHighlightCoverageFeatures:
         # Test feature note
         expected_note: str = note
         assert ftr.qualifiers['note'] == expected_note
-    # end def
 
 
     def test_highlight_upper_inner_region(self,
@@ -179,7 +175,6 @@ class TestHighlightCoverageFeatures:
         # Test feature note
         expected_note: str = note
         assert ftr.qualifiers['note'] == expected_note
-    # end def
 
 
     def test_highlight_upper_edge_region(self,
@@ -228,7 +223,6 @@ class TestHighlightCoverageFeatures:
         # Test feature note
         expected_note: str = note
         assert ftr.qualifiers['note'] == expected_note
-    # end def
 
 
     def test_highlight_upper_median_inner_region(self,
@@ -268,7 +262,6 @@ class TestHighlightCoverageFeatures:
         # Test feature note
         expected_note: str = note
         assert ftr.qualifiers['note'] == expected_note
-    # end def
 
 
     def test_highlight_upper_median_edge_region(self,
@@ -317,8 +310,6 @@ class TestHighlightCoverageFeatures:
         # Test feature note
         expected_note: str = note
         assert ftr.qualifiers['note'] == expected_note
-    # end def
-# end class
 
 
 class TestHighlightJumpFeatures:
@@ -338,7 +329,6 @@ class TestHighlightJumpFeatures:
         )
 
         assert len(feature_list) == 0
-    # end def
 
     def test_single_jump(self) -> None:
         # Function tests detection of a single coverage jump with default step
@@ -366,7 +356,6 @@ class TestHighlightJumpFeatures:
         assert ftr.type == 'misc_feature'
         assert ftr.qualifiers['label'] == f'coverage jump > {threshold}'
         assert ftr.qualifiers['note'] == note
-    # end def
 
     def test_jump_down(self) -> None:
         # Function tests detection of a downward coverage jump
@@ -385,7 +374,6 @@ class TestHighlightJumpFeatures:
         assert len(feature_list) == expected_feature_num
         assert feature_list[0].location.start == 2
         assert feature_list[0].location.end == 3
-    # end def
 
     def test_multiple_jumps(self) -> None:
         # Function tests detection of multiple coverage jumps
@@ -404,7 +392,6 @@ class TestHighlightJumpFeatures:
         assert len(feature_list) == expected_feature_num
         assert [f.location.start for f in feature_list] == [1, 3, 5]
         assert [f.location.end for f in feature_list]   == [2, 4, 6]
-    # end def
 
     def test_threshold_strictly_greater(self) -> None:
         # Function tests that jump equal to threshold is not annotated
@@ -420,7 +407,6 @@ class TestHighlightJumpFeatures:
         )
 
         assert len(feature_list) == 0
-    # end def
 
     def test_different_thresholds_same_jump(self) -> None:
         # Function tests that different thresholds yield different labels
@@ -435,7 +421,6 @@ class TestHighlightJumpFeatures:
         assert len(features_75) == 1
         assert features_50[0].qualifiers['label'] == 'coverage jump > 50'
         assert features_75[0].qualifiers['label'] == 'coverage jump > 75'
-    # end def
 
     def test_step_detects_jump(self) -> None:
         # Function tests detection of a jump using a step greater than 1
@@ -456,7 +441,6 @@ class TestHighlightJumpFeatures:
         assert [f.location.start for f in feature_list] == [1, 2]
         assert [f.location.end for f in feature_list]   == [6, 7]
         assert all(f.qualifiers['label'] == 'coverage jump > 50' for f in feature_list)
-    # end def
 
     def test_step_larger_than_sequence(self) -> None:
         # Function tests that a step exceeding sequence length yields no features
@@ -472,7 +456,6 @@ class TestHighlightJumpFeatures:
         )
 
         assert len(feature_list) == 0
-    # end def
 
     def test_step_boundary(self) -> None:
         # Function tests a step that reaches the last position exactly
@@ -490,5 +473,3 @@ class TestHighlightJumpFeatures:
         assert len(feature_list) == 1
         assert feature_list[0].location.start == 1
         assert feature_list[0].location.end == 4
-    # end def
-# end class

@@ -16,13 +16,10 @@ def create_or_emply_file(file_path):
     try:
         with open(file_path, 'wt') as _:
             pass
-        # end with
     except OSError as err:
         logging.error(f'Error: cannot create file {file_path}')
         logging.error(str(err))
         platf_depend_exit(1)
-    # end try
-# end def
 
 
 def write_genbank_output(seq_record: SeqRecord,
@@ -50,7 +47,6 @@ def write_genbank_output(seq_record: SeqRecord,
     )
 
     _write_gb_warning_safe(seq_record, outfpath, mode='a')
-# end def
 
 
 def _write_gb_warning_safe(seq_record: SeqRecord, outfpath: str, mode: str = 'a'):
@@ -71,20 +67,15 @@ def _write_gb_warning_safe(seq_record: SeqRecord, outfpath: str, mode: str = 'a'
         if records_written == 0:
             warnings.filterwarnings('ignore')
             _write_gb(seq_record, outfpath, mode=mode)
-        # end if
     finally:
         warnings.resetwarnings()
-    # end try
-# end def
 
 
 def _write_gb(seq_record: SeqRecord, outfpath: str, mode: str = 'a') -> int:
     records_written: int = 0
     with open(outfpath, mode) as outfile:
         records_written = SeqIO.write(seq_record, outfile, 'genbank')
-    # end with
     return records_written
-# end def
 
 
 def _create_annotations(organism: str,
@@ -107,14 +98,12 @@ def _create_annotations(organism: str,
     }
 
     return annotations
-# end def
 
 
 def _get_date() -> str:
     # Function returns formatted current date.
     now: datetime.datetime = datetime.datetime.now()
     return now.strftime('%d-%b-%Y').upper()
-# end def
 
 
 def conf_path_to_depth_file(outfpath: str, target_seq_id: str, tmpdir: str = None) -> str:
@@ -133,14 +122,11 @@ def conf_path_to_depth_file(outfpath: str, target_seq_id: str, tmpdir: str = Non
             logging.error(f'Cannot create temporary directory `{cov_dir}`.')
             logging.error(str(err))
             platf_depend_exit(1)
-        # end try
-    # end if
 
     return os.path.join(
         cov_dir,
         f'coverage_{target_seq_id}.tsv'
     )
-# end def
 
 
 def write_bed_output(seq_record: SeqRecord,
@@ -158,6 +144,3 @@ def write_bed_output(seq_record: SeqRecord,
             end = feature.location.end - 1
             name = feature.qualifiers.get('label', ['.'])
             outfile.write(f'{chrom}\t{start}\t{end}\t{name}\n')
-        # end for
-    # end with
-# end def

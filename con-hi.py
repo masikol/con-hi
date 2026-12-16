@@ -31,10 +31,7 @@ if sys.version_info.major + sys.version_info.minor*0.1 < __min_python_version__:
             raw_input('Press ENTER to exit:')
         else:
             input('Press ENTER to exit:')
-        # end if
-    # end if
     sys.exit(1)
-# end if
 
 
 from src.print_help import print_help
@@ -48,13 +45,11 @@ if len(sys.argv) == 1 \
    or '--help' in sys.argv[1:]:
     print_help(__version__, __last_update_date__)
     platf_depend_exit()
-# end if
 
 # Print version and exit if required
 if '-v' in sys.argv[1:] or '--version' in sys.argv[1:]:
     print(__version__)
     platf_depend_exit()
-# end if
 
 
 # === Print name of the program and version ===
@@ -75,4 +70,3 @@ from src.main import main
 
 if __name__ == '__main__':
     main(__version__, __last_update_date__)
-# end if

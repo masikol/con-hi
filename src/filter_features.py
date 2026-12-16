@@ -10,4 +10,3 @@ def filter_features(features: MutableSequence[SeqFeature],
     return list(
         filter(len_is_enough, features)
     )
-# end def

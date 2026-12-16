@@ -47,13 +47,11 @@ def annotated_seq_records(test_fasta_records: SeqRecord,
     seq_records[1].features.extend(coverage_features)
 
     return tuple(seq_records)
-# end def
 
 
 @pytest.fixture
 def test_bed_outfpath(test_outdir_path) -> str:
     return os.path.join(test_outdir_path, 'test_annotated_seq.bed')
-# end def
 
 
 class TestWriteGenbankOutput:
@@ -75,8 +73,6 @@ class TestWriteGenbankOutput:
 
         for seq_record, cov_array in testing_zip:
             self.check_genbank_file(seq_record, cov_array, test_outfpath)
-        # end def
-    # end def
 
     def check_genbank_file(self, seq_record, cov_array, test_outfpath):
         topology: str = 'linear'
@@ -99,7 +95,6 @@ class TestWriteGenbankOutput:
         # Parse this file
         with open(outfpath, 'rt') as ifh:
             parsed_seq_record: SeqRecord = list(SeqIO.parse(ifh, 'genbank'))[0]
-        # end with
         print('\n\n\n{}'.format(seq_record.id))
         print('{}'.format(parsed_seq_record.id))
 
@@ -115,7 +110,6 @@ class TestWriteGenbankOutput:
             curr_pos: int = parsed_seq_record.features[i].location.start
             next_pos: int = parsed_seq_record.features[i+1].location.start
             assert curr_pos <= next_pos
-        # end for
 
         assert 'structured_comment' in parsed_seq_record.annotations
         assert 'Coverage-Data' in parsed_seq_record.annotations['structured_comment']
@@ -125,8 +119,6 @@ class TestWriteGenbankOutput:
         assert 'Maximum Coverage' in parsed_seq_record.annotations['structured_comment']['Coverage-Data']
 
         empty_file(outfpath)
-    # end def
-# end class
 
 
 class TestWriteBedOutput:
@@ -148,8 +140,6 @@ class TestWriteBedOutput:
 
         for seq_record, cov_array in testing_zip:
             self.check_bed_file(seq_record, cov_array, test_bed_outfpath)
-        # end def
-    # end def
 
     def check_bed_file(self, seq_record, cov_array, test_bed_outfpath):
         outfpath: str = test_bed_outfpath
@@ -168,7 +158,6 @@ class TestWriteBedOutput:
             data_lines = [
                 line for line in ifh.readlines() if not line.startswith('#')
             ]
-        # end with
 
         # Parse header comment lines (if any) and data lines
         assert len(data_lines) == len(seq_record.features)
@@ -190,11 +179,8 @@ class TestWriteBedOutput:
 
             # Verify name is not empty
             assert len(name) > 0
-        # end for
 
         empty_file(outfpath)
-    # end def
-# end class
 
 
 class TestConfPathToDepthFile:
@@ -209,7 +195,6 @@ class TestConfPathToDepthFile:
         expected: str = os.path.join(test_outdir_path, 'coverage_seq1.tsv')
 
         assert observed == expected
-    # end def
 
     def test_tmpdir(self, tmpdir) -> None:
         # Function tests that the coverage file is placed in the specified directory
@@ -222,12 +207,8 @@ class TestConfPathToDepthFile:
 
         assert observed == expected
         assert os.path.isdir(tmpdir_path)
-    # end def
-# end class
 
 
 def empty_file(fpath):
     with open(fpath, 'w'):
         pass
-    # end with
-# end def

@@ -30,23 +30,18 @@ def check_depencencies() -> None:
         # Append error message, if it exists
         if not err_msg is None:
             err_msg_list.append(err_msg)
-        # end if
 
         logging.info(f' version {version}')
-    # end for
 
     # Print errors, if they occured
     if len(err_msg_list) != 0:
         logging.error('Dependencies errors:')
         for err_msg in err_msg_list:
             logging.error(f'  - {err_msg}')
-        # end for
         platf_depend_exit(1)
-    # end if
 
     logging.info('All dependencies are satisfied.')
     sys.stderr.write('=' * 20 + '\n')
-# end def
 
 
 def _check_biopython() -> Tuple[str, str]:
@@ -64,10 +59,8 @@ def _check_biopython() -> Tuple[str, str]:
         err_msg = 'Biopython is not installed. Please, install it: `pip3 install biopython`'
     else:
         version = Bio.__version__
-    # end try
 
     return version, err_msg
-# end def
 
 
 def _check_samtools() -> Tuple[str, str]:
@@ -90,14 +83,10 @@ def _check_samtools() -> Tuple[str, str]:
             if prog_name in os.listdir(path_dir):
                 prog_found = True
                 break
-            # end if
-        # end if
-    # end for
 
     if not prog_found:
         err_msg = 'Cannot find samtools in your PATH'
         return version, err_msg
-    # end if
 
     # Find and check version of samtools
     pipe: sp.Popen = sp.Popen('samtools version', shell=True, stdout=sp.PIPE, stderr=sp.PIPE)
@@ -122,14 +111,10 @@ def _check_samtools() -> Tuple[str, str]:
             # Actually check version
             if float(numeric_version) < min_version:
                 err_msg = f'Your samtools version is {full_version}, although it must be {min_version} or newer.'
-            # end if
             _check_recommended_samtools_version(full_version, numeric_version)
             version = full_version
-        # end if
-    # end if
 
     return version, err_msg
-# end def
 
 
 def _check_recommended_samtools_version(full_version, numeric_version_str):
@@ -145,5 +130,3 @@ def _check_recommended_samtools_version(full_version, numeric_version_str):
             '   Versions older than {} may calculate coverage inaccurately.' \
                 .format(recommended_version)
         )
-    # end if
-# end def

@@ -36,7 +36,6 @@ class TestConfSamtoolsDepthCmd:
         )
 
         assert observed == expected
-    # end def
 
     def test_samtools_depth_cmd_single_thread_has_no_threads_option(
             self,
@@ -54,7 +53,6 @@ class TestConfSamtoolsDepthCmd:
         )
 
         assert '-@' not in observed
-    # end def
 
     def test_samtools_depth_cmd_two_threads(
             self,
@@ -73,7 +71,6 @@ class TestConfSamtoolsDepthCmd:
         )
 
         assert observed == expected
-    # end def
 
     def test_samtools_depth_cmd_four_threads(
             self,
@@ -91,8 +88,6 @@ class TestConfSamtoolsDepthCmd:
         )
 
         assert '-@ 3' in observed
-    # end def
-# end class
 
 
 class TestCountCovForAllRefs:
@@ -130,18 +125,13 @@ class TestCountCovForAllRefs:
             cov_lines: Sequence[str]
             with open(cov_fpath, 'r') as cov_file:
                 cov_lines = tuple(map(str.strip, cov_file.readlines()))
-            # end with
             assert len(cov_lines) == seq_len
 
             # Check format of all lines
             cov_line_pattern: str = '.+\t[0-9]+\t[0-9]+'
             def conforms_cov_line_pattern(string: str) -> bool:
                 return not re.match(cov_line_pattern, string) is None
-            # end def
             assert all(map(conforms_cov_line_pattern, cov_lines))
-        # end if
-    # end def
-# end class
 
 
 class TestGetCoverageForReference:
@@ -169,7 +159,6 @@ class TestGetCoverageForReference:
         )
 
         assert len(cov_array) == first_test_seq_len
-    # end def
 
     def test_get_covs_seq_2(
         self,
@@ -193,5 +182,3 @@ class TestGetCoverageForReference:
         )
 
         assert len(cov_array) == second_test_seq_len
-    # end def
-# end class

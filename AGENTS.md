@@ -108,27 +108,6 @@ from src.main import main
   opts: List[List[str]] = getopt.gnu_getopt(...)
   ```
 
-### Code Block End Markers
-
-Always use end markers for blocks (if, for, def, class):
-```python
-if condition:
-    do_something()
-# end if
-
-for item in items:
-    process(item)
-# end for
-
-def function():
-    return value
-# end def
-
-class MyClass:
-    pass
-# end class
-```
-
 ### Error Handling
 
 - Use `logging` for errors, warnings, and info messages
@@ -142,7 +121,6 @@ class MyClass:
       logging.error(f'Cannot create output directory `{outdpath}`.')
       logging.error(str(err))
       platf_depend_exit(1)
-  # end try
   ```
 
 ### Docstrings

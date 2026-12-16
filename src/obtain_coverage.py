@@ -36,10 +36,8 @@ def count_coverage(bam_fpath: str,
         logging.error('An error occured while running `samtools depth`')
         logging.error(stdout_stderr[1].decode('utf-8'))
         platf_depend_exit(pipe.returncode)
-    # end if
 
     return coverage_fpath
-# end def
 
 
 def get_coverage_for_reference(coverage_fpath: str) -> CoverageArray:
@@ -56,11 +54,9 @@ def get_coverage_for_reference(coverage_fpath: str) -> CoverageArray:
                 cov_file.readlines()
             )
         )
-    # end with
 
     if len(lines) == 0:
         raise MissingCoveragesError()
-    # end if
 
     # Parse coverage
     coverages = map(
@@ -72,7 +68,6 @@ def get_coverage_for_reference(coverage_fpath: str) -> CoverageArray:
     cov_array: CoverageArray = CoverageArray(coverages)
 
     return cov_array
-# end def
 
 
 def _conf_samtools_depth_cmd(bam_fpath: str,
@@ -91,7 +86,6 @@ def _conf_samtools_depth_cmd(bam_fpath: str,
     threads_options: List[str] = list()
     if threads > 1:
         threads_options.append(f'-@ {threads - 1}')
-    # end if
 
     return ' '.join(
         [
@@ -106,9 +100,7 @@ def _conf_samtools_depth_cmd(bam_fpath: str,
             bam_fpath,
         ]
     )
-# end def
 
 
 class MissingCoveragesError(Exception):
     pass
-# end class
