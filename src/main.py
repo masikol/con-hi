@@ -17,7 +17,8 @@ from src.coverage_array import CoverageArray
 from src.error import CoverageValidationError
 from src.filter_features import filter_features
 from src.arguments import parse_arguments, HighlighterArgs
-from src.coverage_thresholds.lower_coverage_threshold import LowerCoverageThreshold
+from src.coverage_thresholds.lower_coverage_threshold import LowerCoverageThreshold, \
+                                                             LowerMedianCoverageThreshold
 from src.coverage_thresholds.upper_coverage_threshold import UpperCoverageThreshold, \
                                                              UpperMedianCoverageThreshold
 
@@ -53,7 +54,8 @@ def main(version: str, last_update_date: str) -> None:
                 args.bam_fpath,
                 args.outfpath,
                 record,
-                args.threads
+                args.threads,
+                args.tmpdir
             )
         except CoverageValidationError as err:
             logging.warning(str(err))
@@ -72,7 +74,8 @@ def main(version: str, last_update_date: str) -> None:
 
         coverage_fpath: str = out.conf_path_to_depth_file(
             args.outfpath,
-            record.id
+            record.id,
+            args.tmpdir
         )
         if not args.keep_tmp_cov_file:
             _try_rm_temp_file(coverage_fpath)
@@ -80,6 +83,10 @@ def main(version: str, last_update_date: str) -> None:
 
         sys.stderr.write('=' * 20 + '\n')
     # end for
+
+    if args.tmpdir is not None and not args.keep_tmp_cov_file:
+        _try_rm_temp_dir(args.tmpdir)
+    # end if
 
     warning_msg: str = ' with warnings' if has_warnings else ''
     logging.info(f'Completed{warning_msg}! Fare you well!')
@@ -115,6 +122,16 @@ def _try_rm_temp_file(file_path):
 # end def
 
 
+def _try_rm_temp_dir(dir_path):
+    try:
+        os.rmdir(dir_path)
+    except OSError as err:
+        logging.warning('Cannot remove temporary directory `{}`'.format(dir_path))
+        logging.warning(str(err))
+    # end try
+# end def
+
+
 def _make_coverage_thresholds(args, cov_array):
     lower_coverage_thresholds = [
         LowerCoverageThreshold(thr_int)
@@ -126,12 +143,17 @@ def _make_coverage_thresholds(args, cov_array):
     ]
 
     median_coverage = cov_array.median_coverage
+    lower_median_coverage_thresholds = [
+        LowerMedianCoverageThreshold(coef_float, median_coverage)
+            for coef_float in args.lower_coverage_coefficients
+    ]
     upper_median_coverage_thresholds = [
         UpperMedianCoverageThreshold(coef_float, median_coverage)
             for coef_float in args.upper_coverage_coefficients
     ]
 
     return lower_coverage_thresholds \
+           + lower_median_coverage_thresholds \
            + upper_coverage_thresholds \
            + upper_median_coverage_thresholds
 # end def
@@ -140,15 +162,17 @@ def _make_coverage_thresholds(args, cov_array):
 def _get_coverage(bam_fpath: str,
                   outfpath: str,
                   record: SeqRecord,
-                  threads: int) -> CoverageArray:
+                  threads: int,
+                  tmpdir: str) -> CoverageArray:
     # Function obtains and validates coverage for a sequence
     # :param bam_fpath: path to BAM file;
     # :param outfpath: path to output file;
     # :param record: sequence record;
     # :param threads: total number of threads that samtools may use;
+    # :param tmpdir: directory for temporary coverage file;
     # :raises CoverageValidationError: if coverage validation fails;
 
-    coverage_fpath: str = out.conf_path_to_depth_file(outfpath, record.id)
+    coverage_fpath: str = out.conf_path_to_depth_file(outfpath, record.id, tmpdir)
 
     logging.info('Silently counting coverages with `samtools depth`...')
     cov_fpath: str = oc.count_coverage(
@@ -190,6 +214,33 @@ def _get_coverage(bam_fpath: str,
 # end def
 
 
+def _dedupl_jump_features(new_features: MutableSequence[SeqFeature],
+                          extant_features: Sequence[SeqFeature]) -> MutableSequence[SeqFeature]:
+    # Function removes jump features that already exist at the same position
+    #   with the same label.
+    extant_keys = tuple(
+        (
+            (f.location.start, f.location.end, f.qualifiers.get('label', ''))
+            for f in extant_features
+        )
+    )
+
+    i: int
+    for i in range(len(new_features) - 1, -1, -1):
+        key = (
+            new_features[i].location.start,
+            new_features[i].location.end,
+            new_features[i].qualifiers.get('label', '')
+        )
+        if key in extant_keys:
+            del new_features[i]
+        # end if
+    # end for
+
+    return new_features
+# end def
+
+
 def _annotate_sequence_features(record: SeqRecord,
                                 cov_array: CoverageArray,
                                 args: HighlighterArgs,
@@ -222,6 +273,31 @@ def _annotate_sequence_features(record: SeqRecord,
             'Regions of {} annotated. Totally, {:,} bp long.'.format(
                 cov_threshold.get_label(),
                 sum_feature_lengths
+            )
+        )
+    # end for
+
+    for jump_threshold in args.jump_thresholds:
+        logging.info(
+            f'Screening the sequence for coverage jumps > {jump_threshold} '
+            f'(step {args.jump_step})...'
+        )
+
+        jump_features = hlft.highlight_jump_features(
+            cov_array,
+            jump_threshold,
+            args.jump_step,
+            base_feature_note
+        )
+
+        jump_features = _dedupl_jump_features(jump_features, record.features)
+
+        record.features.extend(jump_features)
+        logging.info(
+            'Coverage jumps > {} (step {}) annotated. Totally, {} positions.'.format(
+                jump_threshold,
+                args.jump_step,
+                len(jump_features)
             )
         )
     # end for

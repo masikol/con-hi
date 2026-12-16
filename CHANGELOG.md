@@ -1,5 +1,17 @@
 # con-hi changelog
 
+# 2026-12-15 edition
+
+## Version `4.3.a`
+
+- New option: `-j / --jump-thresholds`. It annotates coverage jumps where *|cov<sub>i</sub> - cov<sub>i+1</sub>| > j* with features labelled `coverage jump > j`. Multiple thresholds can be specified (`-j 50,75`). Default: 50. Disable with `-j off`.
+
+- New option: `-s / --jump-step`, a “comrade” of `-j`. It sets the distance *s* between compared coverage positions when searching for coverage jumps: *|cov<sub>i</sub> - cov<sub>i+s</sub>| > j*. The resulting `misc_feature` spans from `i` to `i+s`. Must be int >= 1. Default: `1` (compare positions *i* and *i+1*).
+
+- New option: `-x / --lower-coverage-coefficients`. It sets coefficient(s) for annotating **low-coverage** regions relative to median coverage, like the `-X` option. For example, to annotate regions with coverage < 0.5×*M*, where *M* is median coverage, specify `-x 0.5`. Default: `0.2`. Disable with `-x off`.
+
+- New option: `--tmpdir`. It sets the directory where temporary coverage file(s) are created. By default, they are created next to the output file (`-o`), as before version `4.3.a`.
+
 # 2026-09-29 edition
 
 ## Version `4.2.a`

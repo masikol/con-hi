@@ -24,13 +24,17 @@ def some_args() -> args.HighlighterArgs:
         lower_coverage_thresholds=(10, 15, 20),
         upper_coverage_thresholds=(50, 100),
         upper_coverage_coefficients=(1.5, 2.0),
+        lower_coverage_coefficients=(0.5, 0.7),
+        jump_thresholds=(50,),
+        jump_step=1,
         disable_zero_cov_output=False,
         min_feature_len=5,
         topology='linear',
         organism='.',
         keep_tmp_cov_file=False,
         output_format='genbank',
-        threads=1
+        threads=1,
+        tmpdir=None
     )
 # end def
 
@@ -49,6 +53,9 @@ def opts_all_is_ok_short_options(test_fasta_fpath,
         ['-C', '50,100'],
         ['-X', '1.5,2.0'],
         ['-n', ''],
+        ['-x', '0.5,0.7'],
+        ['-j', '50,75'],
+        ['-s', '5'],
     ]
 # end def
 
@@ -63,7 +70,10 @@ def opts_all_is_ok_long_options(test_fasta_fpath, test_bam_fpath, test_outfpath)
         ['--upper-coverage-coefficients', '1.5,2.0'],
         ['--no-zero-output', ''],
         ['--circular', ''],
-        ['--organism', 'Czort lysy']
+        ['--organism', 'Czort lysy'],
+        ['--lower-coverage-coefficients', '0.5,0.7'],
+        ['--jump-thresholds', '50,75'],
+        ['--jump-step', '5'],
     ]
 # end def
 
@@ -168,6 +178,70 @@ def opts_coefficients_off(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
 # end def
 
 @pytest.fixture
+def opts_lower_coefficients_off(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-x', 'off']
+    ]
+# end def
+
+@pytest.fixture
+def opts_jump_thresholds_off(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-j', 'off']
+    ]
+# end def
+
+@pytest.fixture
+def opts_jump_thresholds_invalid(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-j', '50,zhopa']
+    ]
+# end def
+
+@pytest.fixture
+def opts_jump_step_ok(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-j', '50,75'],
+        ['-s', '5']
+    ]
+# end def
+
+@pytest.fixture
+def opts_jump_step_zero(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-s', '0']
+    ]
+# end def
+
+@pytest.fixture
+def opts_jump_step_negative(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-s', '-1']
+    ]
+# end def
+
+@pytest.fixture
+def opts_jump_step_invalid(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-s', 'zhopa']
+    ]
+# end def
+
+@pytest.fixture
 def threads_acceptable() -> str:
     # Function returns a thread count that is valid on any machine
     available_threads: int = args._get_available_threads()
@@ -226,6 +300,15 @@ def opts_threads_too_many(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
         ['-b', test_bam_fpath],
         # ~~~ more threads than the machine has
         ['-t', str(args._get_available_threads() + 1)]
+    ]
+# end def
+
+@pytest.fixture
+def opts_tmpdir_ok(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['--tmpdir', 'some/relative/tmp/dir']
     ]
 # end def
 
@@ -321,8 +404,10 @@ def test_coverage_not_parsable() -> None:
 def test_coefficient_not_parsable() -> None:
     # Function for testing function `src.arguments._coefficient_not_parsable`
     assert args._coefficient_not_parsable('-1.2')
-    assert args._coefficient_not_parsable('0')
+    assert args._coefficient_not_parsable('-0.2')
+    assert not args._coefficient_not_parsable('0')
     assert args._coefficient_not_parsable('ass')
+    assert not args._coefficient_not_parsable('0.2')
     assert not args._coefficient_not_parsable('1.8')
     assert not args._coefficient_not_parsable('12.5')
 # end def
@@ -378,6 +463,21 @@ class TestParseOptions:
         )
         expected_coef_repr: str = opts_all_is_ok_short_options[5][1]
         assert obtained_coef_repr == expected_coef_repr
+
+        obtained_coef_repr: str = ','.join(
+            map(str, test_args.lower_coverage_coefficients)
+        )
+        expected_coef_repr: str = opts_all_is_ok_short_options[7][1]
+        assert obtained_coef_repr == expected_coef_repr
+
+        obtained_jump_repr: str = ','.join(
+            map(str, test_args.jump_thresholds)
+        )
+        expected_jump_repr: str = opts_all_is_ok_short_options[8][1]
+        assert obtained_jump_repr == expected_jump_repr
+
+        expected_jump_step: int = int(opts_all_is_ok_short_options[9][1])
+        assert test_args.jump_step == expected_jump_step
     # end def
 
 
@@ -410,6 +510,21 @@ class TestParseOptions:
         )
         expected_coef_repr: str = opts_all_is_ok_long_options[5][1]
         assert obtained_coef_repr == expected_coef_repr
+
+        obtained_coef_repr: str = ','.join(
+            map(str, test_args.lower_coverage_coefficients)
+        )
+        expected_coef_repr: str = opts_all_is_ok_long_options[9][1]
+        assert obtained_coef_repr == expected_coef_repr
+
+        obtained_jump_repr: str = ','.join(
+            map(str, test_args.jump_thresholds)
+        )
+        expected_jump_repr: str = opts_all_is_ok_long_options[10][1]
+        assert obtained_jump_repr == expected_jump_repr
+
+        expected_jump_step: int = int(opts_all_is_ok_long_options[11][1])
+        assert test_args.jump_step == expected_jump_step
     # end def
 
     def test_opts_invalid_fasta(self, opts_invalid_fasta) -> None:
@@ -512,6 +627,82 @@ class TestParseOptions:
         assert len(test_args.upper_coverage_coefficients) == 0
     # end def
 
+    def test_opts_lower_coefficients_default(self, opts_keep_zero_threshold) -> None:
+        # Function tests that `_parse_options` defaults to a coefficient of 0.2
+        test_args: args.HighlighterArgs = args._parse_options(opts_keep_zero_threshold)
+        assert test_args.lower_coverage_coefficients == (0.2,)
+    # end def
+
+    def test_opts_lower_coefficients_off(self, opts_lower_coefficients_off):
+        # Function tests how `_parse_options` turns lower_coverage_coefficients off
+        test_args: args.HighlighterArgs = args._parse_options(opts_lower_coefficients_off)
+        assert len(test_args.lower_coverage_coefficients) == 0
+    # end def
+
+    def test_opts_jump_thresholds_default(self, opts_keep_zero_threshold) -> None:
+        # Function tests that `_parse_options` defaults jump thresholds to a single value
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_keep_zero_threshold)
+
+        assert test_args.jump_thresholds == (50,)
+    # end def
+
+    def test_opts_jump_thresholds_off(self, opts_jump_thresholds_off):
+        # Function tests how `_parse_options` turns jump thresholds off
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_jump_thresholds_off)
+        assert len(test_args.jump_thresholds) == 0
+    # end def
+
+    def test_opts_jump_thresholds_invalid(self, opts_jump_thresholds_invalid):
+        # Function tests how `_parse_options` handles invalid jump thresholds
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_jump_thresholds_invalid)
+        # end with
+    # end def
+
+    def test_opts_jump_step_default(self, opts_keep_zero_threshold) -> None:
+        # Function tests that `_parse_options` defaults jump step to 1
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_keep_zero_threshold)
+
+        assert test_args.jump_step == 1
+    # end def
+
+    def test_opts_jump_step_ok(self, opts_jump_step_ok) -> None:
+        # Function tests how `_parse_options` parses jump step
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_jump_step_ok)
+
+        assert test_args.jump_step == 5
+        assert test_args.jump_thresholds == (50, 75)
+    # end def
+
+    def test_opts_jump_step_zero(self, opts_jump_step_zero) -> None:
+        # Function tests how `_parse_options` handles zero jump step
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_jump_step_zero)
+        # end with
+    # end def
+
+    def test_opts_jump_step_negative(self, opts_jump_step_negative) -> None:
+        # Function tests how `_parse_options` handles negative jump step
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_jump_step_negative)
+        # end with
+    # end def
+
+    def test_opts_jump_step_invalid(self, opts_jump_step_invalid) -> None:
+        # Function tests how `_parse_options` handles non-numeric jump step
+
+        with pytest.raises(SystemExit):
+            test_args: args.HighlighterArgs = args._parse_options(opts_jump_step_invalid)
+        # end with
+    # end def
+
     def test_opts_threads_default(self, opts_keep_zero_threshold) -> None:
         # Function tests that `_parse_options` defaults to a single thread
 
@@ -568,6 +759,23 @@ class TestParseOptions:
         with pytest.raises(SystemExit):
             test_args: args.HighlighterArgs = args._parse_options(opts_threads_too_many)
         # end with
+    # end def
+
+    def test_opts_tmpdir_default(self, opts_keep_zero_threshold) -> None:
+        # Function tests that `_parse_options` defaults to no temporary directory
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_keep_zero_threshold)
+
+        assert test_args.tmpdir is None
+    # end def
+
+    def test_opts_tmpdir_ok(self, opts_tmpdir_ok) -> None:
+        # Function tests how `_parse_options` parses temporary directory
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_tmpdir_ok)
+
+        expected: str = os.path.abspath(opts_tmpdir_ok[2][1])
+        assert test_args.tmpdir == expected
     # end def
 # end class
 

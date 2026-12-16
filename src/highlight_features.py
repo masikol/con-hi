@@ -71,3 +71,38 @@ def highlight_coverage_features(cov_array: CoverageArray,
 
     return feature_list
 # end def
+
+
+def highlight_jump_features(cov_array: CoverageArray,
+                            jump_threshold: int,
+                            jump_step: int,
+                            base_feature_note: str) -> MutableSequence[SeqFeature]:
+    # Function annotates coverage jumps where absolute difference between
+    #   coverages `jump_step` positions apart is greater than `jump_threshold`.
+    # :param cov_array: array of coverage values;
+    # :param jump_threshold: jump threshold;
+    # :param jump_step: distance between compared coverage positions;
+    # :param base_feature_note: string to `note` qualifier of output GenBank file;
+
+    feature_list: List[SeqFeature] = list()
+
+    for i in range(len(cov_array) - jump_step):
+        left_cov: int = cov_array[i]
+        right_cov: int = cov_array[i + jump_step]
+
+        if abs(right_cov - left_cov) > jump_threshold:
+            feature_list.append(
+                SeqFeature(
+                    FeatureLocation(start=i+1, end=i+jump_step+1),
+                    type='misc_feature',
+                    qualifiers={
+                        'label': f'coverage jump > {jump_threshold}',
+                        'note': base_feature_note
+                    }
+                )
+            )
+        # end if
+    # end for
+
+    return feature_list
+# end def

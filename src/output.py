@@ -117,12 +117,27 @@ def _get_date() -> str:
 # end def
 
 
-def conf_path_to_depth_file(outfpath: str, target_seq_id: str) -> str:
+def conf_path_to_depth_file(outfpath: str, target_seq_id: str, tmpdir: str = None) -> str:
     # Function configures path to coverage file.
     # :param outfpath: path to output file;
     # :param target_seq_id: target sequence id;
+    # :param tmpdir: directory for temporary coverage file;
+
+    if tmpdir is None:
+        cov_dir: str = os.path.dirname(outfpath)
+    else:
+        cov_dir = tmpdir
+        try:
+            os.makedirs(cov_dir, exist_ok=True)
+        except OSError as err:
+            logging.error(f'Cannot create temporary directory `{cov_dir}`.')
+            logging.error(str(err))
+            platf_depend_exit(1)
+        # end try
+    # end if
+
     return os.path.join(
-        os.path.dirname(outfpath),
+        cov_dir,
         f'coverage_{target_seq_id}.tsv'
     )
 # end def

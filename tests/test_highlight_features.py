@@ -319,3 +319,176 @@ class TestHighlightCoverageFeatures:
         assert ftr.qualifiers['note'] == expected_note
     # end def
 # end class
+
+
+class TestHighlightJumpFeatures:
+    # Class for testing function `src.highlight_features.highlight_jump_features`
+
+    def test_no_jumps(self) -> None:
+        # Function tests that no features are produced when adjacent coverages are close
+
+        cov_array: CoverageArray = CoverageArray([10, 12, 11, 14, 13])
+        note: str = 'some note whatever'
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            50,
+            1,
+            note
+        )
+
+        assert len(feature_list) == 0
+    # end def
+
+    def test_single_jump(self) -> None:
+        # Function tests detection of a single coverage jump with default step
+
+        cov_array: CoverageArray = CoverageArray([10, 10, 100, 100, 100])
+        note: str = 'some note whatever'
+
+        threshold: int = 50
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            threshold,
+            1,
+            note
+        )
+
+        expected_feature_num: int = 1
+        assert len(feature_list) == expected_feature_num
+
+        ftr: SeqFeature = feature_list[0]
+
+        # Jump is between positions 1 and 2 (0-based) > feature `2..2`
+        assert ftr.location.start == 2
+        assert ftr.location.end == 3
+        assert ftr.type == 'misc_feature'
+        assert ftr.qualifiers['label'] == f'coverage jump > {threshold}'
+        assert ftr.qualifiers['note'] == note
+    # end def
+
+    def test_jump_down(self) -> None:
+        # Function tests detection of a downward coverage jump
+
+        cov_array: CoverageArray = CoverageArray([100, 100, 10, 10])
+        note: str = 'some note whatever'
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            50,
+            1,
+            note
+        )
+
+        expected_feature_num: int = 1
+        assert len(feature_list) == expected_feature_num
+        assert feature_list[0].location.start == 2
+        assert feature_list[0].location.end == 3
+    # end def
+
+    def test_multiple_jumps(self) -> None:
+        # Function tests detection of multiple coverage jumps
+
+        cov_array: CoverageArray = CoverageArray([10, 100, 100, 10, 10, 100])
+        note: str = 'some note whatever'
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            50,
+            1,
+            note
+        )
+
+        expected_feature_num: int = 3
+        assert len(feature_list) == expected_feature_num
+        assert [f.location.start for f in feature_list] == [1, 3, 5]
+        assert [f.location.end for f in feature_list]   == [2, 4, 6]
+    # end def
+
+    def test_threshold_strictly_greater(self) -> None:
+        # Function tests that jump equal to threshold is not annotated
+
+        cov_array: CoverageArray = CoverageArray([10, 60])
+        note: str = 'some note whatever'
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            50,
+            1,
+            note
+        )
+
+        assert len(feature_list) == 0
+    # end def
+
+    def test_different_thresholds_same_jump(self) -> None:
+        # Function tests that different thresholds yield different labels
+
+        cov_array: CoverageArray = CoverageArray([10, 100])
+        note: str = 'some note whatever'
+
+        features_50: List[SeqFeature] = hlft.highlight_jump_features(cov_array, 50, 1, note)
+        features_75: List[SeqFeature] = hlft.highlight_jump_features(cov_array, 75, 1, note)
+
+        assert len(features_50) == 1
+        assert len(features_75) == 1
+        assert features_50[0].qualifiers['label'] == 'coverage jump > 50'
+        assert features_75[0].qualifiers['label'] == 'coverage jump > 75'
+    # end def
+
+    def test_step_detects_jump(self) -> None:
+        # Function tests detection of a jump using a step greater than 1
+
+        cov_array: CoverageArray = CoverageArray([10, 10, 10, 10, 10, 100, 100])
+        note: str = 'some note whatever'
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            50,
+            5,
+            note
+        )
+
+        # i=0: cov[0]=10 vs cov[5]=100 -> feature 1..6 (0-based start 1, end 6)
+        # i=1: cov[1]=10 vs cov[6]=100 -> feature 2..7 (0-based start 2, end 7)
+        assert len(feature_list) == 2
+        assert [f.location.start for f in feature_list] == [1, 2]
+        assert [f.location.end for f in feature_list]   == [6, 7]
+        assert all(f.qualifiers['label'] == 'coverage jump > 50' for f in feature_list)
+    # end def
+
+    def test_step_larger_than_sequence(self) -> None:
+        # Function tests that a step exceeding sequence length yields no features
+
+        cov_array: CoverageArray = CoverageArray([10, 100])
+        note: str = 'some note whatever'
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            50,
+            5,
+            note
+        )
+
+        assert len(feature_list) == 0
+    # end def
+
+    def test_step_boundary(self) -> None:
+        # Function tests a step that reaches the last position exactly
+
+        cov_array: CoverageArray = CoverageArray([10, 10, 10, 100])
+        note: str = 'some note whatever'
+
+        feature_list: List[SeqFeature] = hlft.highlight_jump_features(
+            cov_array,
+            50,
+            3,
+            note
+        )
+
+        assert len(feature_list) == 1
+        assert feature_list[0].location.start == 1
+        assert feature_list[0].location.end == 4
+    # end def
+# end class

@@ -2,7 +2,7 @@
 
 “Con-hi” means “**con**sensus-**hi**ghlighter”.
 
-Latest version is `4.2.a` (2026-09-29 edition).
+Latest version is `4.3.a` (2026-12-15 edition).
 
 ## Description
 
@@ -38,7 +38,7 @@ Basic usage is:
 ./con-hi.py -f <TARGET_FASTA> -b <MAPPING_BAM>
 ```
 
-You can specify custom coverage theshold(s) by passing comma-separated list of thresholds with options `-c`, `-C` and `-X`. For example, following command will annotate:
+You can specify custom coverage theshold(s) by passing comma-separated list of thresholds with options `-c`, `-C`, `-X` and `-x`. For example, following command will annotate:
 
 - regions with coverage below 25 and all regions below 55 (and also with zero coverage);
 
@@ -85,9 +85,12 @@ You can specify custom coverage theshold(s) by passing comma-separated list of t
     Default: 500.
     To disable it, specify "-C off", and high-coverage regions won't be annotated.
 
--n or --no-zero-output:
-    Disable annotation of zero-coverage regions.
-    Disabled by default.
+-x or --lower-coverage-coefficients:
+    Comma-separated list of coverage coefficient(s).
+    To annotate regions with coverage < 0.5×M,
+      where M is median coverage, specify "-x 0.5".
+    Default: 0.2.
+    To disable it, specify "-x off", and these low-coverage regions won't be annotated.
 
 -X or --upper-coverage-coefficients:
     Comma-separated list of coverage coefficient(s).
@@ -95,6 +98,24 @@ You can specify custom coverage theshold(s) by passing comma-separated list of t
       where M is median coverage, specify "-X 1.7".
     Default: 2.0.
     To disable it, specify "-X off", and high-coverage regions won't be annotated.
+
+-n or --no-zero-output:
+    Disable annotation of zero-coverage regions.
+    Disabled by default.
+
+-j or --jump-thresholds:
+    Comma-separated list of coverage jump threshold(s).
+    To annotate positions where |cov[i] - cov[i+s]| > j,
+      specify "-j 50" (or multiple values: "-j 50,75").
+    The distance s is set by "-s" (see below).
+    Default: 50.
+    To disable it, specify "-j off".
+
+-s or --jump-step:
+    Distance between compared coverage positions when searching
+      for coverage jumps: |cov[i] - cov[i+s]| > j.
+    Must be int >= 1.
+    Default: 1 (compare adjacent positions).
 
 -l or --min-feature-len:
     Minimum length of a feature to output. Must be int >= 0.
@@ -113,6 +134,10 @@ You can specify custom coverage theshold(s) by passing comma-separated list of t
     Don't delete temporary TSV file "coverages.tsv" after work of the program.
     The program creates this file in the same directory where the "-o" file is located.
     Default behaviour is to delete this file afterwards.
+
+--tmpdir:
+    Directory for temporary coverage file(s).
+    Default: directory of the "-o" file.
 
 -t or --threads:
     Total number of threads that `samtools depth` may use.
@@ -216,4 +241,25 @@ Let `samtools depth` count coverage using up to 4 (1 + 3 *additional)* threads i
 
 ```bash
 ./con-hi.py -f my_sequence.fasta -b my_mapping.sorted.bam -t 3
+```
+
+### Example 9. How to use `-x` option
+
+Annotate regions with coverage below 0.5×*M*, where *M* is median coverage:
+
+```bash
+./con-hi.py -f my_sequence.fasta -b my_mapping.sorted.bam -x 0.5
+```
+
+### Example 10. How to use `-j` and `-s` options
+
+Annotate coverage jumps where *|cov<sub>i</sub> - cov<sub>i+s</sub>| > j* with `j = 50` and `j = 75`, comparing positions 2 positions apart (`s = 2`):
+
+```bash
+python3 /mnt/cager-beast/hdd.2/tmp/praktika_122026/con-hi/con-hi/con-hi.py \
+  -f /mnt/cager-beast/m.2.2/Help_fellows/MurAnia/pKR28_repA/ref_seqs/ncbi_dataset/data/GCF_031582985.1/GCF_031582985.1_ASM3158298v1_genomic.fna \
+  -b /mnt/cager-beast/m.2.2/Help_fellows/MurAnia/pKR28_repA/bam/GCF_031582985.1_SRR25936445.srt.bam \
+  -o /mnt/cager-beast/hdd.2/tmp/praktika_122026/con-hi/tmp/ooo.gbk \
+  -j 50,75 \
+  -s 2
 ```

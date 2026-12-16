@@ -1,6 +1,4 @@
 
-import statistics as sts
-
 import pytest
 
 from src.coverage_thresholds.upper_coverage_threshold import UpperCoverageThreshold, \

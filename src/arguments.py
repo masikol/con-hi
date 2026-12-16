@@ -4,7 +4,7 @@ import re
 import sys
 import getopt
 import logging
-from typing import List, Sequence, Iterable, Set
+from typing import List, Sequence, Iterable, Set, Optional
 
 from src.platform import platf_depend_exit
 
@@ -24,13 +24,17 @@ class HighlighterArgs:
         lower_coverage_thresholds: Sequence[int],
         upper_coverage_thresholds: Sequence[int],
         upper_coverage_coefficients: Sequence[float],
+        lower_coverage_coefficients: Sequence[float],
+        jump_thresholds: Sequence[int],
+        jump_step: int,
         disable_zero_cov_output: bool,
         min_feature_len: int,
         topology: str,
         organism: str,
         keep_tmp_cov_file: bool,
         output_format: str,
-        threads: int) -> None:
+        threads: int,
+        tmpdir: Optional[str]) -> None:
 
         self.target_fasta_fpath: str = target_fasta_fpath
         self.target_seq_ids: Set[str] = target_seq_ids
@@ -43,12 +47,16 @@ class HighlighterArgs:
         self.lower_coverage_thresholds = lower_coverage_thresholds
         self.upper_coverage_thresholds = upper_coverage_thresholds
         self.upper_coverage_coefficients = upper_coverage_coefficients
+        self.lower_coverage_coefficients = lower_coverage_coefficients
+        self.jump_thresholds = jump_thresholds
+        self.jump_step = jump_step
 
         self.topology = topology
         self.organism: str = organism
         self.keep_tmp_cov_file = keep_tmp_cov_file
         self.output_format: str = output_format
         self.threads: int = threads
+        self.tmpdir: Optional[str] = tmpdir
     # end def
 
 
@@ -61,12 +69,16 @@ class HighlighterArgs:
   lower_coverage_thresholds: {self.lower_coverage_thresholds}
   upper_coverage_thresholds: {self.upper_coverage_thresholds}
   upper_coverage_coefficients: {self.upper_coverage_coefficients}
+  lower_coverage_coefficients: {self.lower_coverage_coefficients}
+  jump_thresholds: {self.jump_thresholds}
+  jump_step: {self.jump_step}
   disable_zero_cov_output: {self.disable_zero_cov_output}
   topology: {self.topology}
   organism: `{self.organism}`
   keep_tmp_cov_file: {self.keep_tmp_cov_file}
   output_format: `{self.output_format}`
   threads: {self.threads}
+  tmpdir: `{self.tmpdir}`
  )"""
     # end def
 
@@ -83,7 +95,7 @@ def parse_arguments() -> HighlighterArgs:
     try:
         opts, args = getopt.gnu_getopt(
             sys.argv[1:],
-            'hvf:r:b:o:c:C:X:l:nkO:t:',
+            'hvf:r:b:o:c:C:x:X:j:s:l:nkO:t:',
             [
                 'help',
                 'version',
@@ -93,7 +105,10 @@ def parse_arguments() -> HighlighterArgs:
                 'outfile=',
                 'lower-coverage-thresholds=',
                 'upper-coverage-thresholds=',
+                'lower-coverage-coefficients=',
                 'upper-coverage-coefficients=',
+                'jump-thresholds=',
+                'jump-step=',
                 'min-feature-len=',
                 'no-zero-output',
                 'circular',
@@ -101,6 +116,7 @@ def parse_arguments() -> HighlighterArgs:
                 'keep-temp-cov-file',
                 'output-format=',
                 'threads=',
+                'tmpdir=',
             ]
         )
     except getopt.GetoptError as err:
@@ -149,13 +165,17 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
         lower_coverage_thresholds=(10,),
         upper_coverage_thresholds=(500,),
         upper_coverage_coefficients=(2.0,),
+        lower_coverage_coefficients=(0.2,),
+        jump_thresholds=(50,),
+        jump_step=1,
         disable_zero_cov_output=False,
         min_feature_len=5,
         topology='linear',
         organism='.',
         keep_tmp_cov_file=False,
         output_format='genbank',
-        threads=1
+        threads=1,
+        tmpdir=None
     )
 
     # Parse command line options
@@ -282,6 +302,72 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
 
             args.upper_coverage_coefficients = coverage_coefficients
 
+        # List of lower coverage coefficients
+        elif opt in ('-x', '--lower-coverage-coefficients'):
+            if arg == 'off':
+                args.lower_coverage_coefficients = list()
+                continue
+            # end if
+
+            coef_strings: Sequence[str] = arg.split(_ARG_SEP)
+
+            if any(map(_coefficient_not_parsable, coef_strings)):
+                invalid_strings: Iterable[str] = filter(_coefficient_not_parsable, coef_strings)
+                logging.error(f'\aError: invalid coverage coefficient in `{arg}`:')
+                for s in invalid_strings:
+                    logging.error(f'`{s}`')
+                # end for
+                logging.error('Coverage coefficients must be positive numbers.')
+                platf_depend_exit(2)
+            # end if
+
+            # Now cast coverages to float and sort them in ascending order
+            coverage_coefficients: Sequence[float] = tuple(
+                (float(coef_str) for coef_str in sorted(coef_strings, key=float))
+            )
+
+            args.lower_coverage_coefficients = coverage_coefficients
+
+        # List of coverage jump thresholds
+        elif opt in ('-j', '--jump-thresholds', '--jump-thresholds'):
+            if arg == 'off':
+                args.jump_thresholds = list()
+                continue
+            # end if
+
+            jump_strings: Sequence[str] = arg.split(_ARG_SEP)
+
+            if any(map(_coverage_not_parsable, jump_strings)):
+                invalid_strings: Iterable[str] = filter(_coverage_not_parsable, jump_strings)
+                logging.error(f'\aError: invalid coverage jump threshold in `{arg}`:')
+                for s in invalid_strings:
+                    logging.error(f'  `{s}`')
+                # end for
+                logging.error('Coverage jump thresholds must be positive integer numbers.')
+                platf_depend_exit(2)
+            # end if
+
+            jump_thresholds: Sequence[int] = tuple(
+                (int(jump_str) for jump_str in sorted(jump_strings, key=int))
+            )
+
+            args.jump_thresholds = jump_thresholds
+
+        # Jump step
+        elif opt in ('-s', '--jump-step'):
+            try:
+                jump_step: int = int(arg)
+                if jump_step < 1:
+                    raise ValueError
+                # end if
+            except ValueError:
+                logging.error(f'\aError: invalid jump step: `{arg}`')
+                logging.error('Jump step must be a positive integer number.')
+                platf_depend_exit(2)
+            # end try
+
+            args.jump_step = jump_step
+
         # Repress zero output
         elif opt in ('-n', '--no-zero-output'):
             args.disable_zero_cov_output = True
@@ -310,6 +396,10 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
 
         elif opt in ('-k', '--keep-temp-cov-file'):
             args.keep_tmp_cov_file = True
+
+        # Directory for temporary coverage files
+        elif opt == '--tmpdir':
+            args.tmpdir = os.path.abspath(arg)
 
         # Output format
         elif opt in ('-O', '--output-format'):
@@ -432,7 +522,7 @@ def _coefficient_not_parsable(string: str) -> bool:
 
     try:
         ceof: float = float(string)
-        if ceof < 1:
+        if ceof < 0.0:
             raise ValueError
         # end if
     except ValueError:

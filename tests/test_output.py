@@ -97,7 +97,9 @@ class TestWriteGenbankOutput:
         assert os.path.exists(outfpath)
 
         # Parse this file
-        parsed_seq_record: SeqRecord = list(SeqIO.parse(outfpath, 'genbank'))[0]
+        with open(outfpath, 'rt') as ifh:
+            parsed_seq_record: SeqRecord = list(SeqIO.parse(ifh, 'genbank'))[0]
+        # end with
         print('\n\n\n{}'.format(seq_record.id))
         print('{}'.format(parsed_seq_record.id))
 
@@ -191,6 +193,35 @@ class TestWriteBedOutput:
         # end for
 
         empty_file(outfpath)
+    # end def
+# end class
+
+
+class TestConfPathToDepthFile:
+    # Class for testing function `src.output.conf_path_to_depth_file`
+
+    def test_default_directory(self, test_outdir_path) -> None:
+        # Function tests that the coverage file is placed next to the output file
+
+        outfpath: str = os.path.join(test_outdir_path, 'out.gbk')
+
+        observed: str = out.conf_path_to_depth_file(outfpath, 'seq1')
+        expected: str = os.path.join(test_outdir_path, 'coverage_seq1.tsv')
+
+        assert observed == expected
+    # end def
+
+    def test_tmpdir(self, tmpdir) -> None:
+        # Function tests that the coverage file is placed in the specified directory
+        #   and that the directory is created automatically
+
+        tmpdir_path: str = str(tmpdir.join('nested', 'tmp'))
+
+        observed: str = out.conf_path_to_depth_file('/some/out.gbk', 'seq1', tmpdir_path)
+        expected: str = os.path.join(tmpdir_path, 'coverage_seq1.tsv')
+
+        assert observed == expected
+        assert os.path.isdir(tmpdir_path)
     # end def
 # end class
 
