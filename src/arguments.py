@@ -227,9 +227,9 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error('Coverage thesholds must be positive integer numbers.')
                 platf_depend_exit(2)
 
-            # Now cast coverages to int and sort them in ascending order
+            # Now cast coverages to int, sort in ascending order and deduplicate
             coverage_thresholds: Sequence[int] = tuple(
-                (int(cov_str) for cov_str in sorted(cov_strings, key=int))
+                sorted(set(int(cov_str) for cov_str in cov_strings))
             )
 
             args.lower_coverage_thresholds = coverage_thresholds
@@ -250,9 +250,9 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error('Coverage thesholds must be positive integer numbers.')
                 platf_depend_exit(2)
 
-            # Now cast coverages to int and sort them in ascending order
+            # Now cast coverages to int, sort in ascending order and deduplicate
             coverage_thresholds: Sequence[int] = tuple(
-                (int(cov_str) for cov_str in sorted(cov_strings, key=int))
+                sorted(set(int(cov_str) for cov_str in cov_strings))
             )
 
             args.upper_coverage_thresholds = coverage_thresholds
@@ -273,9 +273,9 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error('Coverage coefficients must be positive numbers.')
                 platf_depend_exit(2)
 
-            # Now cast coverages to int and sort them in ascending order
+            # Now cast coefficients to float, sort in ascending order and deduplicate
             coverage_coefficients: Sequence[float] = tuple(
-                (float(coef_str) for coef_str in sorted(coef_strings, key=float))
+                sorted(set(float(coef_str) for coef_str in coef_strings))
             )
 
             args.upper_coverage_coefficients = coverage_coefficients
@@ -296,9 +296,9 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 logging.error('Coverage coefficients must be positive numbers.')
                 platf_depend_exit(2)
 
-            # Now cast coverages to float and sort them in ascending order
+            # Now cast coefficients to float, sort in ascending order and deduplicate
             coverage_coefficients: Sequence[float] = tuple(
-                (float(coef_str) for coef_str in sorted(coef_strings, key=float))
+                sorted(set(float(coef_str) for coef_str in coef_strings))
             )
 
             args.lower_coverage_coefficients = coverage_coefficients
@@ -320,7 +320,7 @@ def _parse_options(opts: List[List[str]]) -> HighlighterArgs:
                 platf_depend_exit(2)
 
             jump_thresholds: Sequence[int] = tuple(
-                (int(jump_str) for jump_str in sorted(jump_strings, key=int))
+                sorted(set(int(jump_str) for jump_str in jump_strings))
             )
 
             args.jump_thresholds = jump_thresholds

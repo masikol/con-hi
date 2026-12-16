@@ -197,30 +197,6 @@ def _get_coverage(bam_fpath: str,
     return cov_array
 
 
-def _dedupl_jump_features(new_features: MutableSequence[SeqFeature],
-                          extant_features: Sequence[SeqFeature]) -> MutableSequence[SeqFeature]:
-    # Function removes jump features that already exist at the same position
-    #   with the same label.
-    extant_keys = tuple(
-        (
-            (f.location.start, f.location.end, f.qualifiers.get('label', ''))
-            for f in extant_features
-        )
-    )
-
-    i: int
-    for i in range(len(new_features) - 1, -1, -1):
-        key = (
-            new_features[i].location.start,
-            new_features[i].location.end,
-            new_features[i].qualifiers.get('label', '')
-        )
-        if key in extant_keys:
-            del new_features[i]
-
-    return new_features
-
-
 def _annotate_sequence_features(record: SeqRecord,
                                 cov_array: CoverageArray,
                                 args: HighlighterArgs,
@@ -270,7 +246,6 @@ def _annotate_sequence_features(record: SeqRecord,
         )
 
         jump_features = ddf.merge_overlapping_features(jump_features)
-        jump_features = _dedupl_jump_features(jump_features, record.features)
 
         record.features.extend(jump_features)
         logging.info(

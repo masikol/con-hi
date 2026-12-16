@@ -205,6 +205,19 @@ def opts_jump_step_zero(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
     ]
 
 @pytest.fixture
+def opts_duplicate_thresholds(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
+    return [
+        ['-f', test_fasta_fpath],
+        ['-b', test_bam_fpath],
+        ['-c', '10,20,10,20'],
+        ['-C', '50,100,50,100'],
+        ['-x', '0.5,0.7,0.5'],
+        ['-X', '1.5,2.0,1.5'],
+        ['-j', '50,75,50,050'],
+        ['-n', ''],
+    ]
+
+@pytest.fixture
 def opts_jump_step_negative(test_fasta_fpath, test_bam_fpath) -> List[List[str]]:
     return [
         ['-f', test_fasta_fpath],
@@ -609,6 +622,17 @@ class TestParseOptions:
         test_args: args.HighlighterArgs = args._parse_options(opts_jump_step_ok)
 
         assert test_args.jump_step == 5
+        assert test_args.jump_thresholds == (50, 75)
+
+    def test_opts_duplicate_thresholds_deduped(self, opts_duplicate_thresholds) -> None:
+        # Function tests that duplicate thresholds/coefficients are deduplicated
+
+        test_args: args.HighlighterArgs = args._parse_options(opts_duplicate_thresholds)
+
+        assert test_args.lower_coverage_thresholds == (10, 20)
+        assert test_args.upper_coverage_thresholds == (50, 100)
+        assert test_args.lower_coverage_coefficients == (0.5, 0.7)
+        assert test_args.upper_coverage_coefficients == (1.5, 2.0)
         assert test_args.jump_thresholds == (50, 75)
 
     def test_opts_jump_step_zero(self, opts_jump_step_zero) -> None:
