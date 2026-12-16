@@ -89,7 +89,7 @@ def highlight_jump_features(cov_array: CoverageArray,
         if abs(right_cov - left_cov) > jump_threshold:
             feature_list.append(
                 SeqFeature(
-                    FeatureLocation(start=i+1, end=i+jump_step+1),
+                    FeatureLocation(start=i, end=i+jump_step+1),
                     type='misc_feature',
                     qualifiers={
                         'label': f'coverage jump > {jump_threshold}',

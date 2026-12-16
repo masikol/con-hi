@@ -350,8 +350,8 @@ class TestHighlightJumpFeatures:
 
         ftr: SeqFeature = feature_list[0]
 
-        # Jump is between positions 1 and 2 (0-based) > feature `2..2`
-        assert ftr.location.start == 2
+        # Jump is between positions 1 and 2 (0-based) > feature `1..3` (0-based start 1, end 3)
+        assert ftr.location.start == 1
         assert ftr.location.end == 3
         assert ftr.type == 'misc_feature'
         assert ftr.qualifiers['label'] == f'coverage jump > {threshold}'
@@ -372,7 +372,7 @@ class TestHighlightJumpFeatures:
 
         expected_feature_num: int = 1
         assert len(feature_list) == expected_feature_num
-        assert feature_list[0].location.start == 2
+        assert feature_list[0].location.start == 1
         assert feature_list[0].location.end == 3
 
     def test_multiple_jumps(self) -> None:
@@ -390,7 +390,7 @@ class TestHighlightJumpFeatures:
 
         expected_feature_num: int = 3
         assert len(feature_list) == expected_feature_num
-        assert [f.location.start for f in feature_list] == [1, 3, 5]
+        assert [f.location.start for f in feature_list] == [0, 2, 4]
         assert [f.location.end for f in feature_list]   == [2, 4, 6]
 
     def test_threshold_strictly_greater(self) -> None:
@@ -435,10 +435,10 @@ class TestHighlightJumpFeatures:
             note
         )
 
-        # i=0: cov[0]=10 vs cov[5]=100 -> feature 1..6 (0-based start 1, end 6)
-        # i=1: cov[1]=10 vs cov[6]=100 -> feature 2..7 (0-based start 2, end 7)
+        # i=0: cov[0]=10 vs cov[5]=100 -> feature 0..6 (0-based start 0, end 6)
+        # i=1: cov[1]=10 vs cov[6]=100 -> feature 1..7 (0-based start 1, end 7)
         assert len(feature_list) == 2
-        assert [f.location.start for f in feature_list] == [1, 2]
+        assert [f.location.start for f in feature_list] == [0, 1]
         assert [f.location.end for f in feature_list]   == [6, 7]
         assert all(f.qualifiers['label'] == 'coverage jump > 50' for f in feature_list)
 
@@ -471,5 +471,5 @@ class TestHighlightJumpFeatures:
         )
 
         assert len(feature_list) == 1
-        assert feature_list[0].location.start == 1
+        assert feature_list[0].location.start == 0
         assert feature_list[0].location.end == 4
