@@ -162,7 +162,7 @@ class TestMergeOverlappingFeatures:
             SeqFeature(
                 FeatureLocation(1, 3),
                 type='misc_feature',
-                qualifiers={'label': 'coverage jump > 50', 'note': 'n'}
+                qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}
             )
         ]
         merged = merge_overlapping_features(features)
@@ -173,25 +173,25 @@ class TestMergeOverlappingFeatures:
     def test_overlapping_same_label_merged(self) -> None:
         features = [
             SeqFeature(FeatureLocation(0, 6), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(1, 7), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
         ]
         merged = merge_overlapping_features(features)
         assert len(merged) == 1
         assert merged[0].location.start == 0
         assert merged[0].location.end == 7
         assert merged[0].qualifiers['label'] == 'coverage jump > 50'
-        assert merged[0].qualifiers['note'] == 'n'
+        assert merged[0].qualifiers['inference'] == 'n'
 
     def test_touching_same_label_not_merged(self) -> None:
         features = [
             SeqFeature(FeatureLocation(0, 2), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(2, 4), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(4, 6), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
         ]
         merged = merge_overlapping_features(features)
         assert len(merged) == 3
@@ -200,9 +200,9 @@ class TestMergeOverlappingFeatures:
     def test_overlapping_different_labels_not_merged(self) -> None:
         features = [
             SeqFeature(FeatureLocation(0, 6), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(1, 7), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 75', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 75', 'inference': 'n'}),
         ]
         merged = merge_overlapping_features(features)
         assert len(merged) == 2
@@ -212,9 +212,9 @@ class TestMergeOverlappingFeatures:
     def test_contained_interval_merged(self) -> None:
         features = [
             SeqFeature(FeatureLocation(0, 10), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(2, 5), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
         ]
         merged = merge_overlapping_features(features)
         assert len(merged) == 1
@@ -224,11 +224,11 @@ class TestMergeOverlappingFeatures:
     def test_chain_overlapping_merged_into_one(self) -> None:
         features = [
             SeqFeature(FeatureLocation(0, 3), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(1, 4), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(2, 5), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
         ]
         merged = merge_overlapping_features(features)
         assert len(merged) == 1
@@ -238,9 +238,9 @@ class TestMergeOverlappingFeatures:
     def test_multiple_nonoverlapping(self) -> None:
         features = [
             SeqFeature(FeatureLocation(0, 6), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
             SeqFeature(FeatureLocation(12, 16), type='misc_feature',
-                       qualifiers={'label': 'coverage jump > 50', 'note': 'n'}),
+                       qualifiers={'label': 'coverage jump > 50', 'inference': 'n'}),
         ]
         merged = merge_overlapping_features(features)
         assert len(merged) == 2

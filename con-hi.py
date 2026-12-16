@@ -4,7 +4,7 @@ import sys
 
 __version__  = '4.3.a'
 # Year, month, day
-__last_update_date__ = '2026-12-15'
+__last_update_date__ = '2026-12-16'
 __min_python_version__ = 3.6
 # __author__ = 'Maksim Sikolenko'
 

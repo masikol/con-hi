@@ -28,12 +28,12 @@ def annotated_seq_records(test_fasta_records: SeqRecord,
 
     seq_records = list(test_fasta_records)
 
-    note: str = 'some note whatever'
+    inference: str = 'ab initio prediction:con-hi:1.0'
 
     coverage_features: List[SeqFeature] = hlft.highlight_coverage_features(
         coverage_array_inner,
         nonzero_cov_threshold,
-        note
+        inference
     )
 
     seq_records[0].features.extend(coverage_features)
@@ -41,7 +41,7 @@ def annotated_seq_records(test_fasta_records: SeqRecord,
     coverage_features: List[SeqFeature] = hlft.highlight_coverage_features(
         coverage_array_edge,
         nonzero_cov_threshold,
-        note
+        inference
     )
 
     seq_records[1].features.extend(coverage_features)

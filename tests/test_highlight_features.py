@@ -31,12 +31,12 @@ class TestHighlightCoverageFeatures:
         # Function tests how `highlight_coverage_features` deals
         #   with single inner low-coverage region
 
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_coverage_features(
             coverage_array_inner,
             nonzero_cov_threshold,
-            note
+            inference
         )
 
         # Test number of features
@@ -59,21 +59,21 @@ class TestHighlightCoverageFeatures:
         expected_label: str = nonzero_cov_threshold.get_label()
         assert ftr.qualifiers['label'] == expected_label
 
-        # Test feature note
-        expected_note: str = note
-        assert ftr.qualifiers['note'] == expected_note
+        # Test feature inference
+        expected_inference: str = inference
+        assert ftr.qualifiers['inference'] == expected_inference
 
 
     def test_highlight_inner_zerocov_region(self, coverage_array_inner, zero_cov_threshold) -> None:
         # Function tests how `highlight_coverage_features` deals
         #   with single inner zero-coverage region
 
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_coverage_features(
             coverage_array_inner,
             zero_cov_threshold,
-            note
+            inference
         )
 
         # Test number of features
@@ -96,21 +96,21 @@ class TestHighlightCoverageFeatures:
         expected_label: str = zero_cov_threshold.get_label()
         assert ftr.qualifiers['label'] == expected_label
 
-        # Test feature note
-        expected_note: str = note
-        assert ftr.qualifiers['note'] == expected_note
+        # Test feature inference
+        expected_inference: str = inference
+        assert ftr.qualifiers['inference'] == expected_inference
 
 
     def test_highlight_edge_region(self, coverage_array_edge, nonzero_cov_threshold) -> None:
         # Function tests how `highlight_coverage_features` deals
         #   with single edge low-coverage region
 
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_coverage_features(
             coverage_array_edge,
             nonzero_cov_threshold,
-            note
+            inference
         )
 
         # Test number of features
@@ -133,9 +133,9 @@ class TestHighlightCoverageFeatures:
         expected_label: str = nonzero_cov_threshold.get_label()
         assert ftr.qualifiers['label'] == expected_label
 
-        # Test feature note
-        expected_note: str = note
-        assert ftr.qualifiers['note'] == expected_note
+        # Test feature inference
+        expected_inference: str = inference
+        assert ftr.qualifiers['inference'] == expected_inference
 
 
     def test_highlight_upper_inner_region(self,
@@ -144,12 +144,12 @@ class TestHighlightCoverageFeatures:
         # Function tests how `highlight_coverage_features` deals
         #   with single inner high-coverage region
 
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_coverage_features(
             coverage_array_inner_upper,
             upper_cov_threshold,
-            note
+            inference
         )
 
         # Test number of features
@@ -172,9 +172,9 @@ class TestHighlightCoverageFeatures:
         expected_label: str = upper_cov_threshold.get_label()
         assert ftr.qualifiers['label'] == expected_label
 
-        # Test feature note
-        expected_note: str = note
-        assert ftr.qualifiers['note'] == expected_note
+        # Test feature inference
+        expected_inference: str = inference
+        assert ftr.qualifiers['inference'] == expected_inference
 
 
     def test_highlight_upper_edge_region(self,
@@ -183,12 +183,12 @@ class TestHighlightCoverageFeatures:
         # Function tests how `highlight_coverage_features` deals
         #   with single edge high-coverage region
 
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_coverage_features(
             coverage_array_inner,
             upper_cov_threshold,
-            note
+            inference
         )
 
         # Test number of features
@@ -220,9 +220,9 @@ class TestHighlightCoverageFeatures:
         expected_label: str = upper_cov_threshold.get_label()
         assert ftr.qualifiers['label'] == expected_label
 
-        # Test feature note
-        expected_note: str = note
-        assert ftr.qualifiers['note'] == expected_note
+        # Test feature inference
+        expected_inference: str = inference
+        assert ftr.qualifiers['inference'] == expected_inference
 
 
     def test_highlight_upper_median_inner_region(self,
@@ -231,12 +231,12 @@ class TestHighlightCoverageFeatures:
         # Function tests how `highlight_coverage_features` deals
         #   with single inner high-coverage region
 
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_coverage_features(
             coverage_array_inner_upper,
             upper_median_cov_threshold,
-            note
+            inference
         )
 
         # Test number of features
@@ -259,9 +259,9 @@ class TestHighlightCoverageFeatures:
         expected_label: str = upper_median_cov_threshold.get_label()
         assert ftr.qualifiers['label'] == expected_label
 
-        # Test feature note
-        expected_note: str = note
-        assert ftr.qualifiers['note'] == expected_note
+        # Test feature inference
+        expected_inference: str = inference
+        assert ftr.qualifiers['inference'] == expected_inference
 
 
     def test_highlight_upper_median_edge_region(self,
@@ -270,12 +270,12 @@ class TestHighlightCoverageFeatures:
         # Function tests how `highlight_coverage_features` deals
         #   with single edge high-coverage region
 
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_coverage_features(
             coverage_array_inner,
             upper_median_cov_threshold,
-            note
+            inference
         )
 
         # Test number of features
@@ -307,9 +307,9 @@ class TestHighlightCoverageFeatures:
         expected_label: str = upper_median_cov_threshold.get_label()
         assert ftr.qualifiers['label'] == expected_label
 
-        # Test feature note
-        expected_note: str = note
-        assert ftr.qualifiers['note'] == expected_note
+        # Test feature inference
+        expected_inference: str = inference
+        assert ftr.qualifiers['inference'] == expected_inference
 
 
 class TestHighlightJumpFeatures:
@@ -319,13 +319,13 @@ class TestHighlightJumpFeatures:
         # Function tests that no features are produced when adjacent coverages are close
 
         cov_array: CoverageArray = CoverageArray([10, 12, 11, 14, 13])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_jump_features(
             cov_array,
             50,
             1,
-            note
+            inference
         )
 
         assert len(feature_list) == 0
@@ -334,7 +334,7 @@ class TestHighlightJumpFeatures:
         # Function tests detection of a single coverage jump with default step
 
         cov_array: CoverageArray = CoverageArray([10, 10, 100, 100, 100])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         threshold: int = 50
 
@@ -342,7 +342,7 @@ class TestHighlightJumpFeatures:
             cov_array,
             threshold,
             1,
-            note
+            inference
         )
 
         expected_feature_num: int = 1
@@ -355,19 +355,19 @@ class TestHighlightJumpFeatures:
         assert ftr.location.end == 3
         assert ftr.type == 'misc_feature'
         assert ftr.qualifiers['label'] == f'coverage jump > {threshold}'
-        assert ftr.qualifiers['note'] == note
+        assert ftr.qualifiers['inference'] == inference
 
     def test_jump_down(self) -> None:
         # Function tests detection of a downward coverage jump
 
         cov_array: CoverageArray = CoverageArray([100, 100, 10, 10])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_jump_features(
             cov_array,
             50,
             1,
-            note
+            inference
         )
 
         expected_feature_num: int = 1
@@ -379,13 +379,13 @@ class TestHighlightJumpFeatures:
         # Function tests detection of multiple coverage jumps
 
         cov_array: CoverageArray = CoverageArray([10, 100, 100, 10, 10, 100])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_jump_features(
             cov_array,
             50,
             1,
-            note
+            inference
         )
 
         expected_feature_num: int = 3
@@ -397,13 +397,13 @@ class TestHighlightJumpFeatures:
         # Function tests that jump equal to threshold is not annotated
 
         cov_array: CoverageArray = CoverageArray([10, 60])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_jump_features(
             cov_array,
             50,
             1,
-            note
+            inference
         )
 
         assert len(feature_list) == 0
@@ -412,10 +412,10 @@ class TestHighlightJumpFeatures:
         # Function tests that different thresholds yield different labels
 
         cov_array: CoverageArray = CoverageArray([10, 100])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
-        features_50: List[SeqFeature] = hlft.highlight_jump_features(cov_array, 50, 1, note)
-        features_75: List[SeqFeature] = hlft.highlight_jump_features(cov_array, 75, 1, note)
+        features_50: List[SeqFeature] = hlft.highlight_jump_features(cov_array, 50, 1, inference)
+        features_75: List[SeqFeature] = hlft.highlight_jump_features(cov_array, 75, 1, inference)
 
         assert len(features_50) == 1
         assert len(features_75) == 1
@@ -426,13 +426,13 @@ class TestHighlightJumpFeatures:
         # Function tests detection of a jump using a step greater than 1
 
         cov_array: CoverageArray = CoverageArray([10, 10, 10, 10, 10, 100, 100])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_jump_features(
             cov_array,
             50,
             5,
-            note
+            inference
         )
 
         # i=0: cov[0]=10 vs cov[5]=100 -> feature 0..6 (0-based start 0, end 6)
@@ -446,13 +446,13 @@ class TestHighlightJumpFeatures:
         # Function tests that a step exceeding sequence length yields no features
 
         cov_array: CoverageArray = CoverageArray([10, 100])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_jump_features(
             cov_array,
             50,
             5,
-            note
+            inference
         )
 
         assert len(feature_list) == 0
@@ -461,13 +461,13 @@ class TestHighlightJumpFeatures:
         # Function tests a step that reaches the last position exactly
 
         cov_array: CoverageArray = CoverageArray([10, 10, 10, 100])
-        note: str = 'some note whatever'
+        inference: str = 'ab initio prediction:con-hi:1.0'
 
         feature_list: List[SeqFeature] = hlft.highlight_jump_features(
             cov_array,
             50,
             3,
-            note
+            inference
         )
 
         assert len(feature_list) == 1

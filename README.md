@@ -2,7 +2,7 @@
 
 “Con-hi” means “**con**sensus-**hi**ghlighter”.
 
-Latest version is `4.3.a` (2026-12-15 edition).
+Latest version is `4.3.a` (2026-12-16 edition).
 
 ## Description
 

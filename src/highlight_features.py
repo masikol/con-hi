@@ -9,11 +9,11 @@ from src.coverage_thresholds.lower_coverage_threshold import LowerCoverageThresh
 
 def highlight_coverage_features(cov_array: CoverageArray,
                                 coverage_threshold: LowerCoverageThreshold,
-                                base_feature_note: str) -> MutableSequence[SeqFeature]:
+                                inference: str) -> MutableSequence[SeqFeature]:
     # Function annotates low-coverage regions according to `coverage_threshold`
     # :param cov_array: array of coverage values;
     # :param coverage_threshold: coverage thresold to search low-coverage regions;
-    # :param base_feature_note: string to `note` qualifier of output GenBank file;
+    # :param inference: string for `inference` qualifier of output GenBank file;
 
     # Save following objects to local variables
     test_coverage = coverage_threshold.test_coverage
@@ -57,7 +57,7 @@ def highlight_coverage_features(cov_array: CoverageArray,
                     type='misc_feature',
                     qualifiers={
                         'label': coverage_label,
-                        'note': base_feature_note
+                        'inference': inference
                     }
                 )
             )
@@ -72,13 +72,13 @@ def highlight_coverage_features(cov_array: CoverageArray,
 def highlight_jump_features(cov_array: CoverageArray,
                             jump_threshold: int,
                             jump_step: int,
-                            base_feature_note: str) -> MutableSequence[SeqFeature]:
+                            inference: str) -> MutableSequence[SeqFeature]:
     # Function annotates coverage jumps where absolute difference between
     #   coverages `jump_step` positions apart is greater than `jump_threshold`.
     # :param cov_array: array of coverage values;
     # :param jump_threshold: jump threshold;
     # :param jump_step: distance between compared coverage positions;
-    # :param base_feature_note: string to `note` qualifier of output GenBank file;
+    # :param inference: string for `inference` qualifier of output GenBank file;
 
     feature_list: List[SeqFeature] = list()
 
@@ -93,7 +93,7 @@ def highlight_jump_features(cov_array: CoverageArray,
                     type='misc_feature',
                     qualifiers={
                         'label': f'coverage jump > {jump_threshold}',
-                        'note': base_feature_note
+                        'inference': inference
                     }
                 )
             )
