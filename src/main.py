@@ -269,6 +269,7 @@ def _annotate_sequence_features(record: SeqRecord,
             base_feature_note
         )
 
+        jump_features = ddf.merge_overlapping_features(jump_features)
         jump_features = _dedupl_jump_features(jump_features, record.features)
 
         record.features.extend(jump_features)
